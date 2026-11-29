@@ -133,6 +133,14 @@ export const L18N = {
     phoneAsk: 'Установить приложение на телефон с ОС Андроид?',
     phoneAskYes: 'Да, установить',
     phoneAskLater: 'Позже',
+    // Плашка «доступно обновление» внизу окна (29.11.26)
+    updBannerText: 'Доступно обновление {v}',
+    updBannerReady: 'Обновление {v} готово к установке',
+    updBannerUpdate: 'Обновить',
+    updBannerInstall: 'Установить',
+    updBannerMute: 'Больше не напоминать об этом обновлении',
+    updBannerMuteHint: 'Следующая версия снова напомнит о себе',
+    updBannerHide: 'Скрыть до следующего запуска',
     /* «Установить MCP на Hermes» (06.10.26, просьба Ярослава) */
     mcpBtn: 'Установить MCP на Hermes',
     mcpTitle: 'MCP для Hermes',
@@ -286,6 +294,14 @@ export const L18N = {
     phoneAsk: 'Install the app on an Android phone?',
     phoneAskYes: 'Yes, install',
     phoneAskLater: 'Later',
+    // Update banner at the bottom of the window (29.11.26)
+    updBannerText: 'Update {v} is available',
+    updBannerReady: 'Update {v} is ready to install',
+    updBannerUpdate: 'Update',
+    updBannerInstall: 'Install',
+    updBannerMute: "Don't remind me about this update",
+    updBannerMuteHint: 'The next version will remind you again',
+    updBannerHide: 'Hide until next launch',
     /* Set up MCP for Hermes (06.10.26) */
     mcpBtn: 'Set up MCP for Hermes',
     mcpTitle: 'MCP for Hermes',

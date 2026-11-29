@@ -1715,3 +1715,35 @@ canvas#canvasEl { display: block; width: 100%; height: 100%; position: relative;
 .side-hint .hint-line { padding: 0; }
 .hint-line + .hint-line { margin-top: 1px; }
 
+
+/* Плашка «доступно обновление» (29.11.26, просьба Ярослава): внизу окна по центру,
+   поверх холста, не перекрывает боковую панель. Скрывается крестиком до следующего
+   запуска; отметка «больше не напоминать» хранится на сервере для этой версии. */
+.upd-banner {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  z-index: 45; display: flex; align-items: center; gap: 12px;
+  max-width: calc(100vw - 48px); padding: 9px 12px 9px 14px;
+  background: var(--panel-bg); border: 1px solid var(--accent);
+  border-radius: 10px; box-shadow: var(--panel-shadow);
+  backdrop-filter: var(--panel-blur);
+  color: var(--text); font-size: 13px;
+}
+.upd-ico { font-size: 14px; color: var(--accent); }
+.upd-text { white-space: nowrap; }
+.upd-size { color: var(--muted); }
+.upd-go {
+  padding: 6px 12px; font-family: inherit; font-size: 12px; font-weight: 650; cursor: pointer;
+  color: #fff; background: var(--accent); border: 1px solid var(--accent); border-radius: 7px;
+}
+.upd-go:hover { filter: brightness(1.08); }
+.upd-mute { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.upd-mute input { width: 13px; height: 13px; margin: 0; cursor: pointer; accent-color: var(--accent); }
+.upd-close {
+  padding: 2px 6px; font-family: inherit; font-size: 15px; line-height: 1; cursor: pointer;
+  color: var(--muted); background: transparent; border: 0; border-radius: 6px;
+}
+.upd-close:hover { color: var(--text); background: var(--btn-bg); }
+@media (max-width: 720px) {
+  .upd-banner { flex-wrap: wrap; justify-content: center; }
+  .upd-text { white-space: normal; }
+}

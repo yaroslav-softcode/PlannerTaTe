@@ -754,6 +754,59 @@ class UpdateManager:
             result["can_install"] = target is not None and callable(self.on_exit)
             return result
 
+    # --- Плашка «доступно обновление» (29.11.26, просьба Ярослава) ---------------
+    # При запуске приложение само спрашивает GitHub и, если версия новее, показывает
+    # полосу внизу окна. Для конкретной версии можно поставить «больше не напоминать»:
+    # отметка хранится в папке данных и живёт до следующего релиза, не навсегда.
+
+    @property
+    def prefs_path(self):
+        return self.data_dir / "update_prefs.json"
+
+    def _prefs(self):
+        try:
+            data = json.loads(self.prefs_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def muted_version(self):
+        """Версия, про которую пользователь попросил не напоминать ('' если нет)."""
+        version = self._prefs().get("muted_version")
+        return version if isinstance(version, str) else ""
+
+    def banner(self):
+        """Состояние плашки: показывать ли, для какой версии и не отключена ли она."""
+        status = self.status()
+        muted = self.muted_version()
+        latest = status.get("latest_version") or ""
+        show = bool(status.get("available") or status.get("state") == "ready") and latest != muted
+        return dict(status, muted_version=muted, show_banner=show)
+
+    def banner_check(self):
+        """Проверка для плашки. Занятый менеджер (ручная проверка/загрузка) не ломаем."""
+        try:
+            self.check()
+        except UpdateError as exc:
+            if exc.code != "busy":
+                raise
+        return self.banner()
+
+    def mute_version(self, version):
+        """«Больше не напоминать об этом обновлении»: запись версии в update_prefs.json."""
+        version = str(version or "").strip()
+        if not version:
+            raise UpdateError("invalid_version")
+        _version(version)                       # валидация формата: «2.3», «2.3.1»
+        path = self.prefs_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = self._prefs()
+        data["muted_version"] = version
+        temporary = path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        os.replace(temporary, path)             # запись через .tmp, как graph.json
+        return self.banner()
+
     def last_install(self):
         """Receipt of the last installation attempt; never trusted for decisions."""
         try:
@@ -985,6 +1038,22 @@ def register_updates(app, data_dir, installed_exe=None, on_exit=None):
     @blueprint.post("/api/updates/check")
     def check():
         return jsonify(manager.check())
+
+    # Плашка «доступно обновление» внизу окна (29.11.26): состояние, проверка при запуске
+    # и «больше не напоминать» для конкретной версии.
+    @blueprint.get("/api/updates/banner")
+    def banner():
+        return jsonify(manager.banner())
+
+    @blueprint.post("/api/updates/banner/check")
+    def banner_check():
+        return jsonify(manager.banner_check())
+
+    # Тело POST и query-параметры guard обновления не пропускает (защита от подмены),
+    # поэтому версия идёт в путь: POST /api/updates/banner/mute/2.3
+    @blueprint.post("/api/updates/banner/mute/<version>")
+    def banner_mute(version):
+        return jsonify(manager.mute_version(version))
 
     @blueprint.post("/api/updates/download")
     def download():

@@ -3725,6 +3725,58 @@ function openAppInfo() {
   if (IS_PHONE) { openDonate(); return }
   showAbout.value = true
 }
+
+// Плашка «доступно обновление» (29.11.26, просьба Ярослава). При запуске приложение само
+// спрашивает GitHub; если версия новее — внизу окна появляется полоса с кнопкой «Обновить»
+// (открывает «О приложении»), крестиком (скрыть до следующего запуска) и отметкой
+// «больше не напоминать об этом обновлении» (запоминается на сервере для этой версии).
+const updateBanner = ref(null)
+const updateBannerHidden = ref(false)
+const updateBannerBusy = ref(false)
+let updateBannerTimer = null
+function bannerText() {
+  const data = updateBanner.value || {}
+  const ver = data.latest_version || ''
+  if (data.state === 'ready') return t('updBannerReady').replace('{v}', ver)
+  return t('updBannerText').replace('{v}', ver)
+}
+function bannerSize() {
+  const size = (updateBanner.value && updateBanner.value.download_size) || 0
+  return size ? Math.max(1, Math.round(size / 1048576)) + ' МБ' : ''
+}
+async function updateBannerFetch(check, muteVersion) {
+  // Тело POST сервер обновления не принимает (защита от подмены) — версия идёт в путь.
+  const path = muteVersion ? '/api/updates/banner/mute/' + encodeURIComponent(muteVersion)
+                            : (check ? '/api/updates/banner/check' : '/api/updates/banner')
+  const post = Boolean(check || muteVersion)
+  const r = await fetch(path, {
+    method: post ? 'POST' : 'GET', cache: 'no-store',
+    ...(post ? { headers: { 'X-Plannertate-Client': '1' } } : {})
+  })
+  if (!r.ok) throw new Error('banner_error')
+  return r.json()
+}
+async function checkUpdateBanner() {
+  if (IS_PHONE || readOnly.value) return
+  try {
+    const data = await updateBannerFetch(true)
+    if (data && data.show_banner) updateBanner.value = data
+  } catch (e) { /* молча: нет сети или проверка занята — попробуем в следующий запуск */ }
+}
+function openUpdatesFromBanner() {
+  updateBannerHidden.value = true
+  showAbout.value = true
+}
+async function muteUpdateBanner() {
+  const ver = updateBanner.value && updateBanner.value.latest_version
+  if (!ver || updateBannerBusy.value) return
+  updateBannerBusy.value = true
+  try {
+    await updateBannerFetch(false, ver)
+    updateBannerHidden.value = true
+  } catch (e) { /* не смогли сохранить — оставляем плашку, попробуем позже */ }
+  finally { updateBannerBusy.value = false }
+}
 async function prepareDesktopUpdate() {
   if (readOnly.value) return true
   // Обычные saveGraph по-прежнему возвращают результат своего запроса. Только обновление
@@ -5329,6 +5381,9 @@ onMounted(async () => {
   document.addEventListener('mousedown', onDocMouseDownCloseHomeMenu, true)   // клик мимо меню «Дома» — закрыть
   loadLicense()                        // кнопку «Лицензия» показываем, только если её ещё не оплатили
   loadPhoneState()                     // первый запуск: предложить поставить приложение на телефон
+  // Плашка обновления — через 5 секунд после запуска, чтобы проверка GitHub не тормозила
+  // загрузку графа. Нет сети или версия та же — плашки просто не будет (29.11.26).
+  updateBannerTimer = setTimeout(checkUpdateBanner, 5000)
 })
 
 // Переключение темы из сайдбара: и CSS-интерфейс, и отрисовка холста.
@@ -5344,6 +5399,7 @@ document.addEventListener('visibilitychange', () => {
 
 onBeforeUnmount(() => {
   clearInterval(themePushTimer)
+  clearTimeout(updateBannerTimer)
   hideFileTip()
   document.removeEventListener('mousedown', onDocMouseDownCloseHomeMenu, true)
   if (canvasEl.value) {
@@ -5614,6 +5670,24 @@ onBeforeUnmount(() => {
 
     <AboutPanel v-if="showAbout && !IS_PHONE" :lang="lang" :prepare-update="prepareDesktopUpdate"
                 @close="showAbout = false" @openlink="openUrl" />
+
+    <!-- Плашка обновления (29.11.26): проверка при запуске, «больше не напоминать» хранится
+         на сервере для конкретной версии; при открытом окне «О приложении» не мешает. -->
+    <div v-if="updateBanner && !updateBannerHidden && !showAbout && !IS_PHONE"
+         class="upd-banner" role="status" data-testid="update-banner">
+      <span class="upd-ico">⬆</span>
+      <span class="upd-text">{{ bannerText() }}<span v-if="bannerSize()" class="upd-size"> · {{ bannerSize() }}</span></span>
+      <button class="upd-go" data-testid="update-banner-go" @click="openUpdatesFromBanner">
+        {{ updateBanner.state === 'ready' ? t('updBannerInstall') : t('updBannerUpdate') }}
+      </button>
+      <label class="upd-mute" :title="t('updBannerMuteHint')">
+        <input type="checkbox" :disabled="updateBannerBusy" data-testid="update-banner-mute"
+               @change="muteUpdateBanner" />
+        <span>{{ t('updBannerMute') }}</span>
+      </label>
+      <button class="upd-close" :title="t('updBannerHide')" :aria-label="t('updBannerHide')"
+              data-testid="update-banner-close" @click="updateBannerHidden = true">×</button>
+    </div>
 
     <!-- Окно первого запуска: предлагаем поставить приложение на телефон -->
     <div v-if="showPhoneAsk" class="phone-ask-wrap">
