@@ -448,7 +448,13 @@ def _send_vkmax(text):
 # и больше не напомнит — карточка при этом остаётся на холсте.
 STATE_FILE = os.path.join(BASE_DIR, "notify_state.json")   # что уже прозвучало: {"<id>": "ГГГГ-ММ-ДД ЧЧ:ММ"}
 TICK_SECONDS = 20          # как часто проверяем время
-CATCHUP_MINUTES = 10       # если backend.py был выключен, напоминание старше этого — не догоняем
+# Если backend.py был выключен, догоняем напоминание в пределах этого окна (просьба Ярослава
+# 29.11.26). Было 10 минут: включаешь компьютер в 10:15 — напоминание в 10:00 молча пропадало.
+# Теперь окно 3 часа: опоздавшее показывается с пометкой «было в 10:00».
+CATCHUP_MINUTES = 180
+# С какого опоздания пишем пометку «было в ...» (в минутах). Меньшие опоздания — обычный вид,
+# чтобы тикающая раз в 20 секунд проверка не печатала «было в» на точном срабатывании.
+LATE_NOTE_MINUTES = 2
 
 WEEKDAYS = {0, 1, 2, 3, 4}   # понедельник = 0 (datetime.weekday())
 
@@ -495,15 +501,21 @@ def _matches_repeat(due, repeat, day):
         # то же число месяца; если в месяце столько дней нет — последний день месяца
         last = (day.replace(day=28) + _dt.timedelta(days=4)).replace(day=1) - _dt.timedelta(days=1)
         return day.day == min(due.day, last.day)
+    if r == "yearly":
+        # тот же день и месяц каждый год (Ярослав 29.11.26). Год создания не важен: серия
+        # бесконечная. 29 февраля в невисокосные годы — 28-е, как у месячного 31-го.
+        last = (day.replace(day=28) + _dt.timedelta(days=4)).replace(day=1) - _dt.timedelta(days=1)
+        return day.month == due.month and day.day == min(due.day, last.day)
     return False
 
 
 def due_reminders(nodes, state, now, catchup_minutes=CATCHUP_MINUTES):
     """Кому пора показать уведомление. Чистая функция — без файлов и без показа: её и проверяем.
 
-    Возвращает список словарей: id, когда (datetime), заголовок, описание.
+    Возвращает список словарей: id, когда (datetime), заголовок, описание, опоздание в минутах.
     Смотрим ТОЛЬКО сегодняшний день: если backend.py был выключен сутки, старые напоминания
-    не вываливаются пачкой, а тихо пропускаются.
+    не вываливаются пачкой, а тихо пропускаются. Внутри сегодняшнего дня догоняем опоздавшие
+    в пределах catchup_minutes (по умолчанию 3 часа) и помечаем их в late_minutes.
     """
     out = []
     today = now.date()
@@ -526,7 +538,8 @@ def due_reminders(nodes, state, now, catchup_minutes=CATCHUP_MINUTES):
         if "pc" not in (n.get("channels") or []):
             continue                                     # канал «На компьютере» не выбран
         out.append({"id": n.get("id"), "when": when, "title": str(n.get("title") or "").strip(),
-                    "description": str(n.get("description") or "").strip()})
+                    "description": str(n.get("description") or "").strip(),
+                    "late_minutes": int((now - when).total_seconds() // 60)})
     out.sort(key=lambda r: r["when"])
     return out
 
@@ -843,6 +856,10 @@ def fire_due_reminders(now=None, dry_run=False):
     for r in due_reminders(nodes, state, now):
         text = r["title"] or "Напоминание"
         msg = r["when"].strftime("%H:%M")
+        # Догон (просьба Ярослава 29.11.26): напоминание прозвучало позже своего времени —
+        # пишем «было в 10:00», чтобы было видно: это пропущенное, а не новое.
+        if r.get("late_minutes", 0) >= LATE_NOTE_MINUTES:
+            msg = "было в " + msg
         if r["description"]:
             msg += " · " + r["description"][:200]
         if not dry_run:
@@ -1214,6 +1231,26 @@ def api_reminders_export():
         return jsonify({"status": "error", "error": str(e)}), 500
 
 
+@app.route("/api/devices", methods=["GET"])
+def api_devices():
+    """Устройства для уведомлений на этом компьютере (29.11.26).
+
+    Телефон забирает список при синхронизации и даёт выбрать, какое он устройство:
+    раньше выбор был жёстким «Смартфон/Планшет», а теперь к ним добавляются
+    пользовательские устройства (id d3, d4, …; type = phone/tablet для значка).
+    """
+    try:
+        nodes = load_graph_nodes()
+        devs = _device_tiles(nodes)
+        out = []
+        for d in devs:
+            # Подписи для phone/tablet телефон переводит сам (локализация на его стороне).
+            out.append({"id": d["id"], "type": d["type"], "name": d["name"]})
+        return jsonify({"status": "ok", "devices": out})
+    except Exception as e:
+        return jsonify({"status": "error", "error": str(e)}), 500
+
+
 @app.route("/api/task/add", methods=["POST"])
 def api_task_add():
     """Принять задачу, созданную на телефоне, и положить карточку в свободное место."""
@@ -1494,6 +1531,58 @@ PHONE_ID_BASE = 10000000    # телефон:  10 000 001, 10 000 002, ... (14.1
 TABLET_ID_BASE = 11000000   # планшет:  11 000 001, 11 000 002, ...
 DEV_LINK_BASE = 12000000    # связи, созданные вместе с задачами устройств
 PC_LINK_LIMIT = 1000000     # номер связи компьютера — только ниже этого значения (1..999 999)
+NEW_DEV_BASE = 13000000     # новые (пользовательские) устройства: 13 000 000 + k*100 000
+
+
+# --- Устройства для уведомлений (29.11.26) ------------------------------------------------
+# Раньше каналы были жёсткими: pc / phone / tablet. Теперь в панели напоминания можно
+# добавить своё устройство: тип (смартфон/планшет) задаёт значок, имя — подпись на плитке.
+# phone и tablet остаются как есть — старые карточки и старые APK продолжают работать.
+# Новые устройства получают внутренний id d3, d4, …; id плитки = этот же id.
+def _is_new_device(dev):
+    v = str(dev or "").strip().lower()
+    if len(v) < 2 or v[0] != "d" or not v[1:].isdigit():
+        return False
+    # Ограничения на КОЛИЧЕСТВО устройств нет (просьба Ярослава 29.11.26): держим только
+    # осмысленный диапазон номеров, чтобы не пересечься с другими диапазонами карточек.
+    return 3 <= int(v[1:]) <= 999
+
+
+def _is_device_channel(ch):
+    v = str(ch or "").strip().lower()
+    return v in ("phone", "tablet") or _is_new_device(v)
+
+
+def _device_tiles(nodes):
+    """Список устройств из графа: [{id, type, name}] в порядке появления на холсте."""
+    out = []
+    for n in nodes or []:
+        if (n.get("kind") or "") != "device":
+            continue
+        dev = str(n.get("device") or "phone").strip().lower()
+        if dev == "home":
+            continue
+        dtype = str(n.get("deviceType") or ("tablet" if dev == "tablet" else "phone")).lower()
+        if dtype not in ("phone", "tablet"):
+            dtype = "phone"
+        name = str(n.get("deviceName") or "").strip()
+        out.append({"id": dev, "type": dtype, "name": name})
+    return out
+
+
+def _device_id_base(dev):
+    """Диапазон номеров карточек для устройства (чтобы номера не сталкивались)."""
+    if dev == "tablet":
+        return TABLET_ID_BASE
+    if dev == "phone":
+        return PHONE_ID_BASE
+    if _is_new_device(dev):
+        try:
+            k = max(0, int(str(dev)[1:]) - 3)
+        except Exception:
+            k = 0
+        return NEW_DEV_BASE + k * 100000
+    return PHONE_ID_BASE
 
 
 def _phone_tasks_load():
@@ -1608,11 +1697,61 @@ def _merge_phone_tasks(graph):
 NOTIFY_COLOR = "#9b7bd9"
 
 
+def _find_nearest_free_pos(nodes, ax, ay, w=100, h=56, pad=10, step=8, rings=12):
+    """Ближайшее СВОБОДНОЕ место к точке-якорю (правый верхний угол плитки устройства).
+
+    Зачем: прежний поиск шёл только вниз и при плотной застройке увозил карточку с
+    телефона на сотни пикселей от плитки. Здесь перебираем места кольцами вокруг якоря
+    (сначала рядом, потом дальше) и берём первое свободное — так карточка ПОЯВЛЯЕТСЯ
+    рядом с плиткой; дальше её двигают руками (просьба Ярослава 29.11.26).
+    """
+    rects = []
+    for n in nodes:
+        p = n.get("pos") or [0, 0]
+        s = n.get("size") or [100, 56]
+        rects.append((p[0], p[1], p[0] + s[0], p[1] + s[1]))
+
+    def free(x, y):
+        for (l, tp, r, b) in rects:
+            if not (x + w + pad <= l or r + pad <= x or y + h + pad <= tp or b + pad <= y):
+                return False
+        return True
+
+    dx_step = int(w) + int(step)
+    dy_step = int(h) + int(step)
+    best = None
+    for ring in range(0, rings + 1):
+        # точки кольца: по горизонтали и вертикали на расстоянии ring шагов
+        for dx in range(-ring, ring + 1):
+            for dy in range(-ring, ring + 1):
+                if max(abs(dx), abs(dy)) != ring:
+                    continue
+                x = int(round(ax + dx * dx_step))
+                y = int(round(ay + dy * dy_step))
+                # Горизонтальный сдвиг «дороже» вертикального: карточки выстраиваются
+                # колонкой у плитки, а не разъезжаются в стороны.
+                dist = (dx * dx_step * 2.5) ** 2 + (dy * dy_step) ** 2
+                # предпочитаем места правее и ниже плитки при равном расстоянии
+                key = (dist, 0 if dx >= 0 else 1, 0 if dy >= 0 else 1)
+                if best is not None and key >= best[0]:
+                    continue
+                if free(x, y):
+                    best = (key, x, y)
+        if best is not None:
+            return [best[1], best[2]]
+    # совсем не нашли — прежний путь «вниз», чтобы карточка не потерялась
+    return _find_free_pos_beside(nodes, ax, ay, w, h, pad=pad, step=step)
+
+
 def _find_free_pos_beside(nodes, x, y, w=100, h=56, pad=18, step=26):
     """Место для карточки, ПРИВЯЗАННОЙ к другой: сразу справа от неё, а если занято — ниже.
 
     Так же ставит напоминание и приложение (кнопка «+⏰»): родитель → напоминание справа.
     Без этого напоминание улетало бы в общий «свободный» угол и связь тянулась бы через холст.
+
+    pad/step — зазоры: для карточек с телефона/планшета передаём маленькие (10/8), чтобы
+    они ПОЯВЛЯЛИСЬ рядом с плиткой и шли плотной колонкой (просьба Ярослава 29.11.26:
+    «появлялись рядом, потом их можно переместить»). Дальше карточку двигают руками.
     """
     rects = []
     for n in nodes:
@@ -1772,7 +1911,9 @@ def _add_phone_task(data):
         if isinstance(raw_ch, str):
             raw_ch = raw_ch.replace(";", ",").split(",")
         chans = [str(c).strip().lower() for c in (raw_ch or [])]
-        chans = [c for c in chans if c in ("pc", "phone", "tablet", "telegram", "vkmax")]
+        # Канал — компьютер, известные боты или ЛЮБОЕ устройство (phone/tablet/d3…).
+        chans = [c for c in chans
+                 if c == "pc" or c in ("telegram", "vkmax") or _is_device_channel(c)]
         # 15.10.26: список без повторов (телефон мог прислать канал дважды — в списке
         # напоминаний он печатался дважды).
         chans = list(dict.fromkeys(chans))
@@ -1782,13 +1923,16 @@ def _add_phone_task(data):
             # сборок телефона, которые ещё не присылают список каналов.
             chans = ["pc", "phone", "tablet"]
     order0 = max([int(n.get("order") or 0) for n in nodes] + [0])
-    # Тип устройства — из поля device (старые сборки его не шлют — считаем телефоном).
+    # Устройство — из поля device (старые сборки его не шлют — считаем телефоном).
+    # 29.11.26: устройство может быть пользовательским (d3, d4, …) — принимаем любой id,
+    # который есть на холсте, иначе откатываемся на phone/tablet.
     _dev = str(data.get("device") or request.args.get("device") or "").strip().lower()
-    if _dev not in ("phone", "tablet"):
-        _dev = "phone"
+    _known = {d["id"] for d in _device_tiles(nodes)}
+    if _dev not in _known:
+        _dev = "tablet" if _dev == "tablet" else "phone"
     # Номер — из диапазона СВОЕГО устройства (см. PHONE_ID_BASE): компьютерные не трогаем,
     # совпадение исключено.
-    _id_base = TABLET_ID_BASE if _dev == "tablet" else PHONE_ID_BASE
+    _id_base = _device_id_base(_dev)
     _used = [int(n.get("id") or 0) for n in nodes
              if _id_base <= int(n.get("id") or 0) < _id_base + 1000000]
     nid = (max(_used) + 1) if _used else _id_base + 1
@@ -1812,8 +1956,8 @@ def _add_phone_task(data):
     if parent is not None:
         ppos = parent.get("pos") or [0, 0]
         psize = parent.get("size") or [100, 56]
-        pos = _find_free_pos_beside(nodes, int(ppos[0]) + int(psize[0]) + 60, int(ppos[1]),
-                                    int(size[0] or 100), int(size[1] or 56))
+        pos = _find_nearest_free_pos(nodes, int(ppos[0]) + int(psize[0]) + 18, int(ppos[1]),
+                                     int(size[0] or 100), int(size[1] or 56))
     else:
         pos = _find_free_pos(nodes, int(size[0] or 100), int(size[1] or 56))
     node = _phone_card(template, nid, pos, size, title, "task")
@@ -1927,8 +2071,13 @@ def _add_phone_task(data):
     return nid, pos
 
 
-def reminder_schedule(days=30, limit_per_item=60):
-    """Расписание срабатываний для телефона: компьютер считает сам, телефон только ставит будильники."""
+def reminder_schedule(days=60, limit_per_item=90):
+    """Расписание срабатываний для телефона: компьютер считает сам, телефон только ставит будильники.
+
+    Окно было 30 дней — а телефон ставит ограниченное число будильников (Alarms.LIMIT), поэтому
+    реальное покрытие выходило вдвое меньше, и будильники могли молча кончиться. 29.11.26 окно
+    расширено до 60 дней, лимит сработок на напоминание — 90.
+    """
     import datetime as _dt          # модуль datetime в этом файле импортируется внутри функций
     now = _dt.datetime.now()
     today = now.date()
@@ -1940,15 +2089,22 @@ def reminder_schedule(days=30, limit_per_item=60):
         # а устройств — два. Кто из них поставит будильник, решает САМ телефон/планшет по своему
         # типу (канал «phone» или «tablet») — компьютер лишь отдаёт расписание с каналами.
         _chans = n.get("channels") or []
-        if not ("phone" in _chans or "tablet" in _chans):
+        # Канал устройства — phone, tablet или пользовательское (d3, d4, …). Раньше
+        # проверка была жёсткой («phone» или «tablet»), и новые устройства не получали
+        # расписание (29.11.26).
+        if not any(_is_device_channel(ch) for ch in _chans):
             continue
         due = _parse_date(n.get("due"))
         t = _parse_time(n.get("remindTime"))
         if not due or not t:
             continue
         repeat = n.get("repeatMode") or "once"
+        # Окно расписания. Для ежегодных (29.11.26) 60 дней мало: годовое событие бывает
+        # далеко, и телефон не получил бы будильник, пока дата не подойдёт ближе. Отдаём
+        # два ближайших срабатывания независимо от окна (740 дней ≈ два года с лишним).
+        horizon = 740 if str(repeat).lower() in ("yearly", "ежегодно") else days
         firings = []
-        for shift in range(0, days + 1):
+        for shift in range(0, horizon + 1):
             day = today + _dt.timedelta(days=shift)
             if not _matches_repeat(due, repeat, day):
                 continue
@@ -2748,7 +2904,7 @@ def _add_inbox_card(name, path, dev):
     if not isinstance(links, list):
         links = []
     template = next((n for n in nodes if (n.get("kind") or "task") == "task"), None)
-    _id_base = TABLET_ID_BASE if dev == "tablet" else PHONE_ID_BASE
+    _id_base = _device_id_base(dev)
     _used = [int(n.get("id") or 0) for n in nodes
              if _id_base <= int(n.get("id") or 0) < _id_base + 1000000]
     nid = (max(_used) + 1) if _used else _id_base + 1
@@ -2759,8 +2915,8 @@ def _add_inbox_card(name, path, dev):
     if dev_node is not None:
         ppos = dev_node.get("pos") or [0, 0]
         psize = dev_node.get("size") or [56, 56]
-        pos = _find_free_pos_beside(nodes, int(ppos[0]) + int(psize[0]) + 60, int(ppos[1]),
-                                    int(size[0]), int(size[1]))
+        pos = _find_nearest_free_pos(nodes, int(ppos[0]) + int(psize[0]) + 18, int(ppos[1]),
+                                     int(size[0]), int(size[1]))
     else:
         pos = _find_free_pos(nodes, int(size[0]), int(size[1]))
     order0 = max([int(n.get("order") or 0) for n in nodes] + [0])
@@ -2800,8 +2956,10 @@ def api_device_upload():
     """Файлы ОТ устройства на компьютер (просьба Ярослава 06.10.26): кладём в
     device_files/inbox/, а рядом с панелью устройства появляется карточка-ссылка на файл."""
     dev = (request.args.get("device") or "").strip().lower()
-    if dev not in ("phone", "tablet"):
-        dev = "phone"
+    # 29.11.26: файл может прийти с пользовательского устройства (d3, d4, …).
+    _known = {d["id"] for d in _device_tiles(load_graph_nodes())}
+    if dev not in _known:
+        dev = "tablet" if dev == "tablet" else "phone"
     folder = os.path.join(DEVICE_FILES_DIR, "inbox")
     os.makedirs(folder, exist_ok=True)
     saved = []

@@ -19,9 +19,9 @@ const TEXT = {
     unsupported: 'Автообновление доступно в установленном приложении для Windows.',
     restartNote: 'При обновлении приложение перезапустится. Задачи и настройки сохранятся.',
     author: 'Автор приложения', authorName: 'Ярослав Хмелев',
-    authorInfo: 'Независимый разработчик PlannerTaTe, FAIR и Paste Pen.', thanks: 'Благодарить',
+    authorInfo: 'Независимый разработчик PlannerTaTe, FAIR и Paste\u00A0Pen.', thanks: 'Благодарить',
     otherApps: 'Другие приложения автора', download: 'Скачать последнюю версию', site: 'Сайт приложения', siteShort: 'Сайт', github: 'GitHub',
-    fair: 'Free AI Reader — сокращает статьи, документы и тексты с помощью ИИ и читает их вслух. Поддерживает озвучку своим голосом, озвучку электронных книг и сохранение аудио.',
+    fair: 'Free AI Reader — с помощью ИИ сокращает статьи, документы и тексты и озвучивает их по выбору на движках VOX, QwenTTS и Piper. Поддерживает клонирование голоса и моделирование нового голоса по описанию. Озвучка электронных книг доступна с разбивкой по голосам и автоматическим добавлением эмоций.',
     pastepen: 'Рисование поверх любых окон: заметки от руки, фигуры, текст и изображения. Удобно для объяснений, презентаций и работы со скриншотами.',
     screenshot: 'Скриншот приложения',
   },
@@ -40,9 +40,9 @@ const TEXT = {
     unsupported: 'Automatic updates are available in the installed Windows app.',
     restartNote: 'The app will restart during the update. Your tasks and settings will be kept.',
     author: 'App author', authorName: 'Yaroslav Khmelev',
-    authorInfo: 'Independent developer of PlannerTaTe, FAIR and Paste Pen.', thanks: 'Donate',
+    authorInfo: 'Independent developer of PlannerTaTe, FAIR and Paste\u00A0Pen.', thanks: 'Donate',
     otherApps: 'More apps by the author', download: 'Download latest version', site: 'App website', siteShort: 'Website', github: 'GitHub',
-    fair: 'Free AI Reader uses AI to condense articles, documents and text, then reads them aloud. Supports custom voices, e-book narration and saving audio.',
+    fair: 'Free AI Reader — uses AI to shorten articles, documents and texts, then reads them aloud with a choice of VOX, QwenTTS and Piper engines. Supports voice cloning and creating a new voice from a description. E-book narration is available split by voices with automatic emotions.',
     pastepen: 'Draw over any window: freehand notes, shapes, text and images. Useful for explanations, presentations and annotating screenshots.',
     screenshot: 'App screenshot',
   },
@@ -302,7 +302,11 @@ h2 { font-size: 13px; font-weight: 700; margin: 0 0 8px; }
 .about-note { margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
 .about-progress { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 12px; }
 .about-progress progress { width: 100%; height: 7px; accent-color: #8168ff; }
-.about-author { margin-top: 22px; padding-bottom: 20px; border-bottom: 1px solid var(--btn-border); display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+/* Кнопка «Благодарить» стоит на той же вертикали, что «Обновить» в блоке обновлений:
+   там левый край = 16px (padding) + «Проверить обновления» + 9px (gap) ≈ 188px от края
+   секции. Поэтому текст автора ограничен по ширине, а кнопка начинается ровно на 188px. */
+.about-author { margin-top: 22px; padding-bottom: 20px; border-bottom: 1px solid var(--btn-border); display: flex; align-items: center; gap: 16px; }
+.about-author > div:first-child { max-width: 172px; }
 .about-author-name { font-size: 14px; font-weight: 650; }
 .about-author p { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
 .about-donate { flex-shrink: 0; color: #fff; background: #a8541f; border-color: #a8541f; font-weight: 650; }

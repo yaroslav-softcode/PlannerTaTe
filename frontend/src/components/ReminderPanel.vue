@@ -1,6 +1,6 @@
 <script setup>
-import { computed } from 'vue'
-import { CHANNEL_ALL, CHANNEL_ORDER, COLOR_NAMES, COLOR_NAMES_EN, L18N, NODE_COLORS, REPEAT_ORDER, REPEATS } from '../i18n.js'
+import { computed, ref } from 'vue'
+import { COLOR_NAMES, COLOR_NAMES_EN, L18N, NODE_COLORS, REPEAT_ORDER, REPEATS } from '../i18n.js'
 import DateField from './DateField.vue'
 
 /* Панель НАПОМИНАНИЯ (вид карточки 'notify'). Основа — панель задачи (LiteInspector.vue):
@@ -13,11 +13,38 @@ import DateField from './DateField.vue'
      • «Куда придёт» — НЕСКОЛЬКО вариантов сразу (галочки): компьютер / телефон
        (02.10.26 Telegram и Макс временно убраны из списка — данные карточек не тронуты);
      • цвет — как в панели задачи. */
-const props = defineProps({ node: Object, lang: String, x: Number, y: Number })
-const emit = defineEmits(['delete', 'save', 'change'])
+const props = defineProps({ node: Object, lang: String, x: Number, y: Number, devices: { type: Array, default: () => [] } })
+const emit = defineEmits(['delete', 'save', 'change', 'add-device'])
 
 const ru = computed(() => props.lang === 'ru')
 const t = (k) => L18N[ru.value ? 'ru' : 'en'][k]
+
+// Каналы уведомления (29.11.26): компьютер + ВСЕ устройства из графа. Раньше список был
+// жёстким (pc/phone/tablet), теперь к нему добавляются пользовательские устройства.
+const channelList = computed(() => {
+  const out = [{ id: 'pc', label: t('remPc'), removable: false }]
+  for (const d of props.devices || []) {
+    const fallback = t(d.type === 'tablet' ? 'remTablet' : 'remPhone')
+    out.push({ id: d.id, label: (d.name || '').trim() || fallback, removable: !!d.removable })
+  }
+  return out
+})
+// Полный порядок каналов для нормализации: скрытый канал (telegram/vkmax) у карточки
+// сохраняется, иначе первая же галочка стёрла бы его из graph.json.
+const channelAll = computed(() => [...channelList.value.map(c => c.id), 'telegram', 'vkmax'])
+
+// Добавление устройства: маленькая форма прямо в панели (кнопка «+» справа от «Куда»).
+const addOpen = ref(false)
+const newName = ref('')
+const newType = ref('phone')
+function openAdd() { addOpen.value = true; newName.value = ''; newType.value = 'phone' }
+function cancelAdd() { addOpen.value = false }
+function submitAdd() {
+  const nm = String(newName.value || '').trim()
+  if (!nm) return
+  emit('add-device', { type: newType.value, name: nm })
+  addOpen.value = false
+}
 
 const repeatOptions = computed(() => REPEAT_ORDER.map(k => [k, REPEATS[ru.value ? 'ru' : 'en'][k]]))
 const colorOptions = computed(() => COLOR_NAMES.map((key, i) => ({
@@ -58,9 +85,9 @@ function toggleCh(ch) {
   const cur = Array.isArray(props.node.channels) ? props.node.channels.slice() : []
   const i = cur.indexOf(ch)
   if (i >= 0) cur.splice(i, 1); else cur.push(ch)
-  // нормализуем по ПОЛНОМУ списку (CHANNEL_ALL): канал, убранный из панели, у карточки
+  // нормализуем по ПОЛНОМУ списку (channelAll): канал, убранный из панели, у карточки
   // сохраняется — иначе первое же нажатие галочки молча стёрло бы его из graph.json
-  props.node.channels = CHANNEL_ALL.filter(c => cur.indexOf(c) >= 0)
+  props.node.channels = channelAll.value.filter(c => cur.indexOf(c) >= 0)
   emit('change')
 }
 function setColor(c) {
@@ -103,11 +130,36 @@ function setColor(c) {
       <option v-for="([val, lbl]) in repeatOptions" :key="val" :value="val">{{ lbl }}</option>
     </select>
 
-    <label class="lbl">{{ t('remTo') }}</label>
-    <label class="rem-chk" v-for="ch in CHANNEL_ORDER" :key="ch">
-      <input type="checkbox" :checked="hasCh(ch)" @change="toggleCh(ch)" />
-      <span>{{ chLabel(ch) }}</span>
-    </label>
+    <div class="rem-to-row">
+      <label class="lbl">{{ t('remTo') }}</label>
+      <button class="rem-add" type="button" :title="t('devAdd')" @click="openAdd">+</button>
+    </div>
+    <!-- Максимум пять устройств на виду, остальные — прокруткой (просьба Ярослава 29.11.26). -->
+    <div class="rem-chk-list">
+      <label class="rem-chk" v-for="ch in channelList" :key="ch.id">
+        <input type="checkbox" :checked="hasCh(ch.id)" @change="toggleCh(ch.id)" />
+        <span>{{ ch.label }}</span>
+      </label>
+    </div>
+
+    <div v-if="addOpen" class="rem-add-box">
+      <input class="inp" type="text" :placeholder="t('devNamePlaceholder')" :value="newName"
+             @input="newName = $event.target.value" @keydown.enter="submitAdd" />
+      <div class="rem-add-types">
+        <label class="rem-chk">
+          <input type="radio" value="phone" :checked="newType === 'phone'" @change="newType = 'phone'" />
+          <span>{{ t('devTypePhone') }}</span>
+        </label>
+        <label class="rem-chk">
+          <input type="radio" value="tablet" :checked="newType === 'tablet'" @change="newType = 'tablet'" />
+          <span>{{ t('devTypeTablet') }}</span>
+        </label>
+      </div>
+      <div class="btn-row">
+        <button class="save-btn" type="button" @click="submitAdd">{{ t('devAddBtn') }}</button>
+        <button class="del-btn" type="button" @click="cancelAdd">{{ t('devCancel') }}</button>
+      </div>
+    </div>
 
     <label class="lbl">{{ ru ? 'Цвет' : 'Color' }}</label>
     <select class="sel" :value="node.color" @change="setColor($event.target.value)">
@@ -139,4 +191,21 @@ function setColor(c) {
   margin: 5px 0; cursor: pointer;
 }
 .rem-chk input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+
+/* Список устройств (29.11.26): на виду максимум 5 строк, остальные — прокруткой.
+   Строка .rem-chk ≈ 27 px (14 px галочка + отступы 5+5), отсюда 136 px. */
+.rem-to-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rem-add {
+  width: 22px; height: 22px; padding: 0; margin-top: 2px; line-height: 1;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  color: var(--text); background: var(--input-bg);
+  border: 1px solid var(--input-border, var(--panel-border)); border-radius: 6px;
+}
+.rem-add:hover { border-color: var(--accent); }
+.rem-chk-list { max-height: 136px; overflow-y: auto; padding-right: 2px; }
+.rem-add-box {
+  margin: 4px 0 2px; padding: 7px; display: flex; flex-direction: column; gap: 6px;
+  border: 1px solid var(--panel-border); border-radius: 8px; background: var(--input-bg);
+}
+.rem-add-types { display: flex; gap: 14px; }
 </style>

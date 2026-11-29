@@ -460,7 +460,12 @@ class RectNode extends LGraphNode {
     o.kind = this.kind || 'task'
     // Панель устройства: 'phone' | 'tablet' — по нему рисуется глиф устройства и привязываются
     // задачи, пришедшие с устройства синхронизацией (06.10.26).
-    if (this.kind === 'device') o.device = this.device || 'phone'
+    // 29.11.26: пользовательские устройства (d3, d4, …) хранят ещё тип и своё название.
+    if (this.kind === 'device') {
+      o.device = this.device || 'phone'
+      if (this.deviceType) o.deviceType = this.deviceType
+      if (this.deviceName) o.deviceName = this.deviceName
+    }
     // Поля напоминания — чтобы не потерялись при сохранении в graph.json.
     o.remindTime = this.remindTime || ''
     o.repeatMode = this.repeatMode || 'once'
@@ -671,7 +676,9 @@ class RectNode extends LGraphNode {
   drawDeviceTile(ctx, tm, acc, r) {
     const w = this.size[0], h = this.size[1]
     const isHome = this.device === 'home'
-    const isTab = this.device === 'tablet'
+    // Тип значка: у пользовательских устройств он в deviceType (d3, d4, …),
+    // у старых плиток тип совпадает с самим device (29.11.26).
+    const isTab = (this.deviceType ? this.deviceType === 'tablet' : this.device === 'tablet')
     // 1. Тело: градиент темы + тень (как у карточки).
     ctx.save()
     if (tm.shadow) { ctx.shadowColor = tm.shadow.color; ctx.shadowBlur = tm.shadow.blur; ctx.shadowOffsetY = tm.shadow.oy || 0 }
@@ -791,7 +798,10 @@ class RectNode extends LGraphNode {
       ctx.fillStyle = tm.titleColor
       ctx.textAlign = 'center'
       ctx.textBaseline = 'alphabetic'
-      let label = t(isHome ? 'deviceHome' : (isTab ? 'deviceTablet' : 'devicePhone'))
+      // Подпись: у пользовательского устройства — заданное имя, у «Смартфона»/«Планшета» —
+      // локализованный текст (29.11.26).
+      let label = String(this.deviceName || '').trim()
+      if (!label) label = t(isHome ? 'deviceHome' : (isTab ? 'deviceTablet' : 'devicePhone'))
       if (tm.titleUp) label = label.toUpperCase()
       ctx.fillText(label, cx, h - 6)
       ctx.restore()
@@ -839,7 +849,7 @@ class RectNode extends LGraphNode {
       // (Ярослав 09.10.26). Карточка цепляется к БЛИЖАЙШЕМУ выходу: слот выбираем по тому,
       // с какой стороны дома стоит целевая карточка (см. homeSlotFor).
       side = HOME_SIDES[Math.max(0, Math.min(3, slot_number | 0))]
-    } else if (isDevice) side = ps.hasOut ? ps.out : (this.device === 'tablet' ? 'left' : 'right')
+    } else if (isDevice) side = ps.hasOut ? ps.out : (((this.deviceType || this.device) === 'tablet') ? 'left' : 'right')
     if (is_input && !ps.hasIn && liteCanvas && liteCanvas.connecting_output &&
         liteCanvas.connecting_node && liteCanvas.connecting_node !== this) {
       const c = liteCanvas.connecting_node
@@ -1814,8 +1824,10 @@ async function initCanvas() {
   }
 
   // Панели устройств («Дом»/«Смартфон»/«Планшет») — системные плитки: создаём при загрузке,
-  // если их ещё нет (см. ensureDevicePanels).
+  // если их ещё нет (см. ensureDevicePanels). После — обновляем список устройств для
+  // панели напоминания (свои устройства из графа).
   ensureDevicePanels()
+  refreshDevices()
 
   // Первый запуск: стартовые задачи по умолчанию цепляются к плитке «Дом» (просьба Ярослава
   // 09.10.26: «к нему должны привязываться первые задачи, которые у нас по умолчанию возникают
@@ -2400,6 +2412,117 @@ function ensureDevicePanels() {
     // следующем сохранении браузером потерялась бы (слияние считало бы её «усвоенной»).
     saveGraph(true)
   }
+}
+
+// --- Пользовательские устройства уведомлений (29.11.26) -----------------------------------
+// Каналы раньше были жёсткими (ПК, Смартфон, Планшет). Теперь из панели напоминания можно
+// добавить своё устройство: тип (смартфон/планшет) задаёт значок, имя — подпись на плитке.
+// Новые устройства получают id d3, d4, …; «Смартфон» и «Планшет» остаются неприкосновенными.
+// Ограничения на количество своих устройств НЕТ (просьба Ярослава 29.11.26).
+const NEW_DEVICE_RE = /^d\d+$/
+
+// Устройства держим в ref и обновляем ЯВНО: граф LiteGraph не реактивен, computed по нему
+// не пересчитывался (поймано на стенде 29.11.26 — новая плитка не попадала в список).
+const devices = ref([])
+
+function refreshDevices() {
+  const out = []
+  for (const n of (graph && graph._nodes) || []) {
+    if ((n.kind || '') !== 'device') continue
+    const dev = String(n.device || 'phone')
+    if (dev === 'home') continue
+    out.push({
+      id: dev,
+      type: String(n.deviceType || (dev === 'tablet' ? 'tablet' : 'phone')),
+      name: String(n.deviceName || '').trim(),
+      removable: NEW_DEVICE_RE.test(dev),
+    })
+  }
+  devices.value = out
+  return out
+}
+
+function nextDeviceId() {
+  let maxN = 2
+  for (const d of devices.value) {
+    const m = /^d(\d+)$/.exec(d.id)
+    if (m) maxN = Math.max(maxN, parseInt(m[1], 10))
+  }
+  return 'd' + (maxN + 1)
+}
+
+// Создать устройство. Возвращает id или null. Плитка встаёт СПРАВА от существующих.
+function addDevice(type, name) {
+  if (readOnly.value) { roBlocked(); return null }
+  const nm = String(name || '').trim()
+  if (!nm) { flash(t('devNameEmpty')); return null }
+  refreshDevices()
+  const dtype = type === 'tablet' ? 'tablet' : 'phone'
+  const id = nextDeviceId()
+  const n = new RectNode()
+  n.kind = 'device'
+  n.device = id
+  n.deviceType = dtype
+  n.deviceName = nm
+  n.size = [DEVICE_SIDE, DEVICE_SIDE]
+  n.resizable = true
+  n.inputs = []
+  n.hideSlotDots()
+  n.title = nm
+  n.color = '#5b8fd9'
+  graph.add(n)
+  let maxRight = -Infinity, topY = Infinity
+  for (const o of graph._nodes || []) {
+    if ((o.kind || '') !== 'device' || o === n) continue
+    maxRight = Math.max(maxRight, o.pos[0] + (o.size ? o.size[0] : DEVICE_SIDE))
+    topY = Math.min(topY, o.pos[1])
+  }
+  n.pos = [isFinite(maxRight) ? maxRight + 20 : 40, isFinite(topY) ? topY : 60]
+  refreshDevices()
+  liteCanvas.setDirty(true, true)
+  onNodeChange()
+  saveGraph(true)
+  return id
+}
+
+function renameDevice(id, name) {
+  if (readOnly.value) { roBlocked(); return }
+  const nm = String(name || '').trim()
+  if (!nm) { flash(t('devNameEmpty')); return }
+  const node = (graph._nodes || []).find(n => (n.kind || '') === 'device' && String(n.device) === String(id))
+  if (!node) return
+  reactive(node).deviceName = nm
+  refreshDevices()
+  liteCanvas.setDirty(true, true)
+  onNodeChange()
+  saveGraph(true)
+}
+
+// Удалить МОЖНО ТОЛЬКО своё устройство: «Смартфон» и «Планшет» не трогаем (Ярослав 29.11.26).
+// Канал убирается из всех напоминаний, связи плитки — тоже.
+function removeDevice(id) {
+  if (readOnly.value) { roBlocked(); return }
+  const dev = String(id || '')
+  if (!NEW_DEVICE_RE.test(dev)) { flash(t('devKeepStandard')); return }
+  const node = (graph._nodes || []).find(n => (n.kind || '') === 'device' && String(n.device) === dev)
+  if (!node) return
+  for (const n of graph._nodes || []) {
+    if ((n.kind || '') !== 'notify') continue
+    if (Array.isArray(n.channels) && n.channels.indexOf(dev) >= 0) {
+      reactive(n).channels = n.channels.filter(c => c !== dev)
+    }
+  }
+  for (const l of Object.values(graph.links || {})) {
+    if (l && (l.origin_id === node.id || l.target_id === node.id)) {
+      try { graph.removeLink(l.id) } catch (e) {}
+    }
+  }
+  graph.remove(node)
+  selectedNode.value = null
+  refreshDevices()
+  liteCanvas.setDirty(true, true)
+  onNodeChange()
+  saveGraph(true)
 }
 
 // Двойной клик по КАРТОЧКЕ — создать пустую подзадачу и связать её с основной
@@ -3046,7 +3169,7 @@ function localPathFromUri(s) {
 // темах t.titleColor тёмный, в тёмных — светлый), вырезки — тот же градиент, что и тело
 // карточки, поэтому прорезь буквально «дышит» фоном. Рисуется по той же схеме, что и
 // drawFileBadge (доли от стороны значка, одна система координат).
-const REPEAT_ICON_MODES = ['once', 'daily', 'weekly', 'weekdays', 'monthly']
+const REPEAT_ICON_MODES = ['once', 'daily', 'weekly', 'weekdays', 'monthly', 'yearly']
 // Темы с полупрозрачным телом карточки (fillTop/fillBot с альфой ~0.3–0.8): вырезка значка
 // повтора градиентом тела в них бледнеет (Ярослав 12.10.26: «1», «7» еле видны в Стекле,
 // Сиянии, Космосе, Магме, Прессе, Кобальте). В этих темах вырезка — плотный акцент карточки.
@@ -3104,6 +3227,24 @@ function drawRepeatIcon(ctx, mode, cx, cy, s, ink, cut) {
     ctx.scale(0.78 * s / 24, 0.78 * s / 24)
     ctx.translate(-12, -12.5)
     ctx.fill(drawRepeatIcon._moon)
+    ctx.restore()
+  } else if (mode === 'yearly') {
+    // Подарок с лентой (выбран Ярославом 29.11.26): короб обводкой, лента крест-накрест,
+    // бант — две ромбовидные петли. Координаты — в системе 24, как у остальных значков.
+    // 29.11.26: глиф стоял ниже центра (верх 7.6, низ 19.0 при плашке 3..21 — отступы 4.6 и 2.0).
+    // Ярослав попросил равные отступы сверху и снизу — поднимаем на 1.3: стало 6.3..17.7, по 3.3.
+    ctx.save()
+    ctx.translate(0, -s * 1.3 / 24)
+    ctx.lineWidth = s * 1.5 / 24
+    ctx.beginPath(); roundRect(ctx, X(5.4), Y(10.2), s * 13.2 / 24, s * 8.8 / 24, s * 1.2 / 24); ctx.stroke()
+    ctx.lineWidth = s * 1.3 / 24
+    ctx.beginPath(); ctx.moveTo(X(5.6), Y(12.2)); ctx.lineTo(X(18.4), Y(12.2)); ctx.stroke()
+    ctx.beginPath(); ctx.moveTo(X(12), Y(10.4)); ctx.lineTo(X(12), Y(18.8)); ctx.stroke()
+    ctx.lineWidth = s * 1.5 / 24
+    ctx.beginPath()
+    ctx.moveTo(X(12), Y(9.8)); ctx.lineTo(X(8.6), Y(7.6)); ctx.lineTo(X(8.6), Y(9.8)); ctx.closePath(); ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(X(12), Y(9.8)); ctx.lineTo(X(15.4), Y(7.6)); ctx.lineTo(X(15.4), Y(9.8)); ctx.closePath(); ctx.stroke()
     ctx.restore()
   } else {
     // once — «1», weekly — «7»: Arial 800, базовая линия y=17.5 в системе 24 (как в эталоне).
@@ -3236,6 +3377,28 @@ async function attachImage(node, blob) {
 // Размер — ПО ПРОПОРЦИЯМ рисунка (просьба Ярослава 07.10.26: «создавалась по пропорциям этого
 // рисунка»): так делала и прежняя нода библиотеки — высота = пропорция, ширина фиксированная
 // (140, как была у той ноды). Центр остаётся в точке броска; дальше карточка тянется как любая.
+// Ссылка на исходный файл после дропа картинки на пустое место (просьба Ярослава 29.11.26):
+// карточка получает и фон, и ссылку на эту фотографию. Файл на диске не копируем — ищем его
+// через /api/locate_file (по имени/размеру/дате). Не нашли — молча остаёмся с одним фоном:
+// диалог выбора файла при дропе не открываем.
+async function linkDroppedFileQuiet(node, f) {
+  const n = node && toRaw(node)
+  if (!n || !f) return false
+  if (filesOf(n).length >= MAX_FILES) return false
+  const name = String(f.name || '').trim()
+  if (!name) return false
+  try {
+    const r = await fetch('/api/locate_file', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Plannertate-Client': '1' },
+      body: JSON.stringify({ name, size: f.size || 0, mtime: (f.lastModified || 0) / 1000 }),
+    })
+    const j = await r.json().catch(() => ({}))
+    if (j.status === 'ok' && j.path) return addFileLink(n, String(j.path))
+  } catch (e) { /* нет ссылки — не страшно */ }
+  return false
+}
+
 const IMG_CARD_W = 140
 async function createImageCard(cx, cy, f) {
   const node = createNode(cx, cy)
@@ -3253,6 +3416,9 @@ async function createImageCard(cx, cy, f) {
   const H = Math.max(28, Math.round(W * (dims.h / Math.max(1, dims.w))))   // 28 — минимум карточки
   node.pos = [cx - W / 2, cy - H / 2]
   node.size = [W, H]
+  // Ссылка на исходную фотографию — только для новой карточки (дроп на пустое место).
+  // На существующую карточку картинка кладётся просто фоном, без ссылки (Ярослав 29.11.26).
+  await linkDroppedFileQuiet(node, f)
   onNodeChange()                                     // перерисовать; размер попадёт в автосохранение
 }
 
@@ -3977,10 +4143,16 @@ function openCanvasMenu(ev) {
     if (toRaw(found).device === 'home' && !readOnly.value) {
       homeMenu.value = { node: toRaw(found), x: ev.clientX, y: ev.clientY }
       nextTick(() => clampHomeMenu())
+    } else if (NEW_DEVICE_RE.test(String(toRaw(found).device)) && !readOnly.value) {
+      // Своё устройство (29.11.26): правый клик — переименовать или удалить.
+      devicePanel.value = { node: toRaw(found), x: ev.clientX, y: ev.clientY }
+      devicePanelName.value = String(toRaw(found).deviceName || '')
+      nextTick(() => clampDevicePanel())
     } else homeMenu.value = null
     return
   }
   homeMenu.value = null
+  devicePanel.value = null
   ev.preventDefault()
   ev.stopPropagation()   // не даём LiteGraph-обработчику очистить выделение после правого клика
   liteCanvas.selectNode(found)
@@ -4013,6 +4185,65 @@ function clampInspector(cx, cy) {
 // Две кнопки: «Добавить фон» (диалог выбора картинки) и «Убрать фон» (снова видно домик и
 // подпись). Панель оформлена в стиле активной темы (те же CSS-переменные, что у .inspector).
 const homeMenu = ref(null)          // { node, x, y } | null
+
+// Добавили устройство из панели напоминания: создаём плитку и сразу ставим галочку канала
+// у открытого напоминания (просьба Ярослава 29.11.26).
+function onAddDevice(cfg) {
+  const id = addDevice(cfg && cfg.type, cfg && cfg.name)
+  if (!id) return
+  const node = selectedNode.value
+  if (node && node.kind === 'notify') {
+    const cur = Array.isArray(node.channels) ? node.channels.slice() : []
+    if (cur.indexOf(id) < 0) {
+      cur.push(id)
+      reactive(node).channels = [...channelOrderForDevices()].filter(c => cur.indexOf(c) >= 0)
+    }
+    onNodeChange()
+    saveGraph(true)
+  }
+}
+
+// Полный порядок каналов: ПК, все устройства, затем скрытые боты (чтобы не терялись).
+function channelOrderForDevices() {
+  return ['pc', ...devices.value.map(d => d.id), 'telegram', 'vkmax']
+}
+
+// --- Панель СВОЕГО устройства (29.11.26) --------------------------------------------------
+// Правый клик по новой плитке: переименовать или удалить. У «Смартфона» и «Планшета»
+// такой панели нет — их удалять нельзя (просьба Ярослава).
+const devicePanel = ref(null)        // { node, x, y } | null
+const devicePanelName = ref('')
+
+function clampDevicePanel() {
+  const el = document.querySelector('.dev-panel')
+  if (!el || !devicePanel.value) return
+  const r = el.getBoundingClientRect()
+  const x = Math.min(Math.max(4, devicePanel.value.x), Math.max(4, window.innerWidth - r.width - 4))
+  const y = Math.min(Math.max(4, devicePanel.value.y), Math.max(4, window.innerHeight - r.height - 4))
+  if (x !== devicePanel.value.x || y !== devicePanel.value.y) {
+    devicePanel.value = { ...devicePanel.value, x, y }
+  }
+}
+
+function openDevicePanelName() {
+  devicePanelName.value = String(devicePanel.value?.node?.deviceName || '')
+}
+
+function saveDevicePanel() {
+  if (!devicePanel.value) return
+  const id = String(devicePanel.value.node.device || '')
+  renameDevice(id, devicePanelName.value)
+  devicePanel.value = null
+}
+
+function deleteDeviceFromPanel() {
+  if (!devicePanel.value) return
+  const id = String(devicePanel.value.node.device || '')
+  const name = String(devicePanel.value.node.deviceName || id)
+  if (!window.confirm(t('devDeleteAsk').replace('{name}', name))) return
+  devicePanel.value = null
+  removeDevice(id)
+}
 
 function clampHomeMenu() {
   const el = document.querySelector('.home-menu')
@@ -4095,7 +4326,15 @@ function buildReminderRows() {
                     REPEATS[(lang && lang.value) === 'en' ? 'en' : 'ru'].once
     // new Set — канал не должен писаться дважды (Ярослав 15.10.26: «на телефоне, на планшете
     // и ещё раз на планшете»); дубли чиним и при загрузке графа, и на приёме с телефона.
-    const chans = [...new Set(n.channels || [])].filter(c => CH_REM_KEY[c]).map(c => d[CH_REM_KEY[c]])
+    // Колонка «Доставка»: ПК и боты — по ключам, устройства — по названию плитки
+    // (у «Смартфона»/«Планшета» — локализованное слово, у своих — заданное имя).
+    const devNames = {}
+    for (const dv of devices.value) {
+      devNames[dv.id] = (dv.name || '').trim() || d[dv.type === 'tablet' ? 'rlChTablet' : 'rlChPhone']
+    }
+    const chans = [...new Set(n.channels || [])]
+      .filter(c => CH_REM_KEY[c] || devNames[c])
+      .map(c => devNames[c] || d[CH_REM_KEY[c]])
     rows.push({
       id: n.id,
       title: String(n.title || '').trim(),
@@ -5295,7 +5534,7 @@ onBeforeUnmount(() => {
                  @pick="pickFileLink(selectedNode)" @open="(p) => openFileLink(p, selectedNode)" />
       <!-- Напоминание редактируется СВОЕЙ панелью: нет подзадач, рисунка и статуса; есть дата/время,
            повторения, каналы доставки, и поля «Задача»/«Описание» — редактируемые (08.10.26). -->
-      <ReminderPanel v-else-if="selectedNode && selectedNode.kind !== 'device'" :node="selectedNode" :lang="lang" :x="inspectorPos.x" :y="inspectorPos.y" @delete="deleteSelected" @save="saveAndCloseInspector" @change="onNodeChange" />
+      <ReminderPanel v-else-if="selectedNode && selectedNode.kind !== 'device'" :node="selectedNode" :lang="lang" :x="inspectorPos.x" :y="inspectorPos.y" :devices="devices" @add-device="onAddDevice" @delete="deleteSelected" @save="saveAndCloseInspector" @change="onNodeChange" />
       <!-- Панель лицензии: «Оцените приложение», четыре строки с выбором, внизу сумма и «Оплатить». -->
     <LicensePanel v-if="showLicense" :lang="lang" :x="24" :y="70"
                   @close="showLicense = false" @pay="onLicensePay" />
@@ -5311,6 +5550,24 @@ onBeforeUnmount(() => {
     <div v-if="homeMenu" class="home-menu" :style="{ left: homeMenu.x + 'px', top: homeMenu.y + 'px' }">
       <button @click="homeAddBackground"><span class="hm-ico">🖼</span>{{ t('homeBgAdd') }}</button>
       <button :disabled="!homeMenu.node.image" @click="homeRemoveBackground"><span class="hm-ico">✕</span>{{ t('homeBgRemove') }}</button>
+    </div>
+
+    <!-- Своё устройство уведомлений (29.11.26): правый клик по новой плитке — переименовать
+         или удалить. У «Смартфона» и «Планшета» этой панели нет. -->
+    <div v-if="devicePanel" class="dev-panel" :style="{ left: devicePanel.x + 'px', top: devicePanel.y + 'px' }">
+      <div class="dev-head">📱 {{ t('devPanelTitle') }}</div>
+      <input class="dev-inp" type="text" :value="devicePanelName" :placeholder="t('devNamePlaceholder')"
+             @input="devicePanelName = $event.target.value" @keydown.enter.prevent="saveDevicePanel" />
+      <div class="dev-types">
+        <label class="dev-type"><input type="radio" value="phone" :checked="devicePanel.node.deviceType !== 'tablet'"
+                 @change="devicePanel.node.deviceType = 'phone'; onNodeChange(); saveGraph(true)" />{{ t('devTypePhone') }}</label>
+        <label class="dev-type"><input type="radio" value="tablet" :checked="devicePanel.node.deviceType === 'tablet'"
+                 @change="devicePanel.node.deviceType = 'tablet'; onNodeChange(); saveGraph(true)" />{{ t('devTypeTablet') }}</label>
+      </div>
+      <div class="dev-btns">
+        <button class="sb-save" @click="saveDevicePanel">{{ t('devSaveBtn') }}</button>
+        <button class="sb-del" @click="deleteDeviceFromPanel">{{ t('devDelete') }}</button>
+      </div>
     </div>
 
     <!-- Ярослав 23.10.26: окно поиска по карточкам (Ctrl+F). Совпавшие подсвечиваются

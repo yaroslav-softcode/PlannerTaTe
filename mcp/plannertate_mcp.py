@@ -57,7 +57,10 @@ def _log(*a):
 NODE_COLORS = {
     "белый": "#f5f5f5", "зелёный": "#7bc67b", "зеленый": "#7bc67b", "жёлтый": "#e6c34a",
     "желтый": "#e6c34a", "оранжевый": "#e08a3c", "красный": "#d95f5f", "синий": "#5b8fd9",
-    "фиолетовый": "#9b7bd9", "серый": "#bdbdbd",
+    "фиолетовый": "#9b7bd9",
+    # 29.11.26: серый убран из палитры, добавлены розовый, голубой, лаймовый и бежевый.
+    "розовый": "#f18cab", "голубой": "#4fa8e8", "лаймовый": "#9ccb4a",
+    "бежевый": "#d8c3a5", "коричневый": "#a9785c",
 }
 STATUSES = {
     "": "", "—": "", "нет": "", "none": "",
@@ -72,10 +75,14 @@ REPEATS = {
     "еженедельно": "weekly", "каждую неделю": "weekly", "weekly": "weekly",
     "по будням": "weekdays", "будни": "weekdays", "weekdays": "weekdays",
     "ежемесячно": "monthly", "каждый месяц": "monthly", "monthly": "monthly",
+    "ежегодно": "yearly", "каждый год": "yearly", "день рождения": "yearly", "yearly": "yearly",
+    "annually": "yearly",
 }
 CHANNELS = {
     "пк": "pc", "комп": "pc", "компьютер": "pc", "pc": "pc",
     "тел": "phone", "телефон": "phone", "phone": "phone",
+    # «планшет» не был известен MCP вовсе — канал tablet нельзя было указать (29.11.26)
+    "плн": "tablet", "планшет": "tablet", "tablet": "tablet", "ipad": "tablet",
     "тг": "telegram", "телеграм": "telegram", "телеграмм": "telegram", "telegram": "telegram",
     "макс": "vkmax", "вк": "vkmax", "vkmax": "vkmax",
 }
@@ -197,7 +204,7 @@ def _norm_color(v: str) -> str:
 def _norm_repeat(v: str) -> str:
     key = str(v or "").strip().lower()
     if key not in REPEATS:
-        raise RuntimeError(f"Повтор «{v}» не знаю. Можно: однократно, ежедневно, еженедельно, по будням, ежемесячно.")
+        raise RuntimeError(f"Повтор «{v}» не знаю. Можно: однократно, ежедневно, еженедельно, по будням, ежемесячно, ежегодно.")
     return REPEATS[key]
 
 
@@ -209,11 +216,31 @@ def _norm_channels(v) -> list:
     else:
         parts = list(v)
     out = []
+    # Свои устройства (29.11.26): на компьютере можно добавить устройство с любым названием
+    # («Смартфон 2»). Ищем по deviceName в графе — тогда ИИ может адресовать его по имени.
+    known_devices = {}
+    try:
+        with GRAPH_FILE.open(encoding="utf-8") as f:
+            g = json.load(f)
+        for n in g.get("nodes") or []:
+            if (n.get("kind") or "") != "device":
+                continue
+            dev = str(n.get("device") or "").strip().lower()
+            name = str(n.get("deviceName") or "").strip().lower()
+            if dev and name:
+                known_devices[name] = dev
+    except Exception:
+        known_devices = {}
     for p in parts:
         key = str(p).strip().lower()
-        if key not in CHANNELS:
-            raise RuntimeError(f"Канал «{p}» не знаю. Можно: пк, телефон, телеграм, макс.")
-        code = CHANNELS[key]
+        if key in known_devices:
+            code = known_devices[key]
+        elif key in CHANNELS:
+            code = CHANNELS[key]
+        else:
+            hint = ", ".join(sorted(known_devices)) or "—"
+            raise RuntimeError(f"Канал «{p}» не знаю. Можно: пк, телефон, планшет, телеграм, макс; "
+                               f"или название своего устройства ({hint}).")
         if code not in out:
             out.append(code)
     return out or ["pc", "phone"]

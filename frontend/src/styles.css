@@ -503,6 +503,35 @@ canvas#canvasEl { display: block; width: 100%; height: 100%; position: relative;
 .home-menu button:disabled:hover { background: var(--btn-bg); border-color: var(--btn-border); }
 .home-menu button .hm-ico { font-size: 13px; line-height: 1; }
 
+/* Панель своего устройства уведомлений (29.11.26): правый клик по новой плитке.
+   Переименование и удаление; «Смартфон»/«Планшет» эту панель не открывают. */
+.dev-panel {
+  position: fixed; z-index: 40; width: 214px; padding: 8px;
+  display: grid; gap: 7px;
+  background: var(--panel-bg); border: 1px solid var(--panel-border);
+  border-radius: var(--radius-sm); box-shadow: var(--panel-shadow);
+  backdrop-filter: var(--panel-blur);
+}
+.dev-head { font-size: 12px; font-weight: 700; color: var(--text); }
+.dev-inp {
+  width: 100%; padding: 6px 8px; font-family: inherit; font-size: 12px;
+  color: var(--text); background: var(--input-bg);
+  border: 1px solid var(--input-border, var(--panel-border)); border-radius: 6px; outline: none;
+}
+.dev-inp:focus { border-color: var(--accent); }
+.dev-types { display: flex; gap: 12px; font-size: 12px; color: var(--text); }
+.dev-type { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.dev-type input { width: 13px; height: 13px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.dev-btns { display: flex; gap: 6px; }
+.dev-btns button {
+  flex: 1; padding: 6px 8px; font-family: inherit; font-size: 12px; cursor: pointer;
+  border-radius: calc(var(--radius-sm) - 2px); border: 1px solid var(--btn-border);
+}
+.dev-btns .sb-save { background: var(--btn-bg); color: var(--btn-text); }
+.dev-btns .sb-save:hover { border-color: var(--accent); background: var(--btn-hover); }
+.dev-btns .sb-del { background: transparent; color: var(--text); border-color: var(--panel-border); }
+.dev-btns .sb-del:hover { border-color: #d95f5f; color: #d95f5f; }
+
 /* Ярослав 22.10.26: панель рамки правой кнопки — «Создать область» + цвета */
 .area-menu {
   position: fixed; z-index: 40; width: 172px; padding: 9px;

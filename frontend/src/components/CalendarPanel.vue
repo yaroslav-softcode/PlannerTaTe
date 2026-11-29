@@ -111,13 +111,25 @@ function dayLabel(iso) {
 }
 
 // Увеличенная карточка при наведении на плашку: картинка уже отрендерена App.vue.
-// Ставим справа от плашки, а если не влезает в окно — слева / выше.
+// Позиция (просьба Ярослава 29.11.26): НЕ у края экрана, а рядом с плашкой —
+//   • день в первых трёх неделях месяца → карточка ПОД плашкой (число сверху не закрывает);
+//   • день в последних неделях → карточка НАД плашкой (иначе уходила бы за нижний край).
+// По горизонтали центрируем по плашке и держим в пределах окна.
+// Превью уезжает в <Teleport to="body">: внутри календаря оно меняло его прокрутку и
+// заставляло окно «дёргаться» (баг Ярослава 29.11.26).
 const hover = ref(null)
 function onChipEnter(ev, r) {
   const rc = ev.currentTarget.getBoundingClientRect()
   const pw = r.w + IMG_PAD * 2, ph = r.h + IMG_PAD * 2
-  let x = rc.right + 8, y = rc.top - IMG_PAD
-  if (x + pw > window.innerWidth - 6) x = rc.left - pw - 8
+  // Ряд ячейки в сетке месяца: 0 — первая неделя. В сетке 7 колонок.
+  const cell = ev.currentTarget.closest('.cal-cell')
+  const row = cell && cell.parentElement ? Math.floor([...cell.parentElement.children].indexOf(cell) / 7) : 0
+  let x = rc.left + rc.width / 2 - pw / 2
+  let y = row <= 2 ? rc.bottom + 8 : rc.top - ph - 8
+  // Не влезает снизу — показываем сверху; не влезает сверху — снизу.
+  if (y + ph > window.innerHeight - 6) y = rc.top - ph - 8
+  if (y < 6) y = rc.bottom + 8
+  if (x + pw > window.innerWidth - 6) x = window.innerWidth - pw - 6
   if (x < 6) x = 6
   if (y + ph > window.innerHeight - 6) y = window.innerHeight - ph - 6
   if (y < 6) y = 6
@@ -187,10 +199,13 @@ function onChipEnter(ev, r) {
       </div>
     </div>
 
-    <!-- Увеличная карточка при наведении на плашку -->
-    <img v-if="hover" class="cal-preview" :src="hover.row.img"
-         :style="{ left: hover.x + 'px', top: hover.y + 'px',
-                   width: (hover.row.w + IMG_PAD * 2) + 'px', height: (hover.row.h + IMG_PAD * 2) + 'px' }" />
+    <!-- Увеличенная карточка при наведении на плашку. В body, чтобы не влиять на прокрутку
+         календаря и не дёргать окно (29.11.26). -->
+    <Teleport to="body">
+      <img v-if="hover" class="cal-preview" :src="hover.row.img"
+           :style="{ left: hover.x + 'px', top: hover.y + 'px',
+                     width: (hover.row.w + IMG_PAD * 2) + 'px', height: (hover.row.h + IMG_PAD * 2) + 'px' }" />
+    </Teleport>
   </div>
 </template>
 

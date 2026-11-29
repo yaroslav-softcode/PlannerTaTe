@@ -4,14 +4,20 @@ export const NODE_COLORS = {
   'Зелёный': '#7bc67b',   // готово / выполнено
   'Жёлтый': '#e6c34a',   // в работе
   'Оранжевый': '#e08a3c', // ожидает
-  'Красный': '#d95f5f',   // проблема
+  'Красный': '#d95f5f',  // проблема
   'Синий': '#5b8fd9',    // план / корневой
   'Фиолетовый': '#9b7bd9',   // важно
-  'Серый': '#bdbdbd',   // отложено
+  // 29.11.26 по просьбе Ярослава: серый убран из палитры, добавлены три цвета
+  // (розовый + два) и бежевый вместо серого как спокойный «отложенный» тон.
+  'Розовый': '#f18cab',
+  'Голубой': '#4fa8e8',
+  'Лаймовый': '#9ccb4a',
+  'Бежевый': '#d8c3a5',
 }
 export const COLOR_NAMES = Object.keys(NODE_COLORS)
 /* EN цвета (порядок совпадает с COLOR_NAMES / NODE_COLORS) */
-export const COLOR_NAMES_EN = ['White', 'Green', 'Yellow', 'Orange', 'Red', 'Blue', 'Purple', 'Grey']
+export const COLOR_NAMES_EN = ['White', 'Green', 'Yellow', 'Orange', 'Red', 'Blue', 'Purple',
+                               'Pink', 'Sky blue', 'Lime', 'Beige']
 
 /* Статусы: FULL — подписи для инспектора, SHORT — для карточки (она всего 100×56).
    Ключ '' = статус не задан. */
@@ -38,17 +44,17 @@ export const WD_SHORT = {
   en: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
 }
 
-export const REPEAT_ORDER = ['once', 'daily', 'weekly', 'weekdays', 'monthly']
+export const REPEAT_ORDER = ['once', 'daily', 'weekly', 'weekdays', 'monthly', 'yearly']
 export const REPEATS = {
-  ru: { once: 'однократно', daily: 'ежедневно', weekly: 'еженедельно', weekdays: 'по будням', monthly: 'ежемесячно' },
-  en: { once: 'once', daily: 'daily', weekly: 'weekly', weekdays: 'weekdays', monthly: 'monthly' },
+  ru: { once: 'однократно', daily: 'ежедневно', weekly: 'еженедельно', weekdays: 'по будням', monthly: 'ежемесячно', yearly: 'ежегодно' },
+  en: { once: 'once', daily: 'daily', weekly: 'weekly', weekdays: 'weekdays', monthly: 'monthly', yearly: 'yearly' },
 }
 /* Короткие формы повторения — ТОЛЬКО для карточки (в панели остаются полные слова: «ежемесячно»).
    Ярослав 01.10.26: «ежемесячно ежедневно можно сократить — ежемес. ежеднев. еженед.».
    «по будням» и «однократно» влезают целиком, их не трогаем; английские формы и так короткие. */
 export const REPEATS_SHORT = {
-  ru: { once: 'однократ.', daily: 'ежеднев.', weekly: 'еженед.', weekdays: 'по будням', monthly: 'ежемес.' },
-  en: { once: 'once', daily: 'daily', weekly: 'weekly', weekdays: 'weekdays', monthly: 'monthly' },
+  ru: { once: 'однократ.', daily: 'ежеднев.', weekly: 'еженед.', weekdays: 'по будням', monthly: 'ежемес.', yearly: 'ежегод.' },
+  en: { once: 'once', daily: 'daily', weekly: 'weekly', weekdays: 'weekdays', monthly: 'monthly', yearly: 'yearly' },
 }
 /* Каналы доставки: 'pc' — уведомление Windows на компьютере, 'phone' — будильник в приложении
    PlannerTaTe на телефоне, 'telegram'/'vkmax' — бот и Макс. 02.10.26 Ярослав: «телеграмм и Макс
@@ -106,6 +112,14 @@ export const L18N = {
     rlDelete: 'Удалить', rlReally: 'Точно удалить?', rlReveal: 'Нажми, чтобы показать карточку на холсте',
     remNoCard: 'Сначала выберите карточку-задачу', today: 'Сегодня',
     remPc: 'На компьютере', remPhone: 'На телефоне', remTablet: 'На планшете', remTg: 'Telegram (бот)', remVk: 'Макс',
+    // Свои устройства уведомлений (29.11.26)
+    devAdd: 'Добавить устройство', devAddBtn: 'Добавить', devCancel: 'Отмена',
+    devNamePlaceholder: 'Название устройства', devNameEmpty: 'Введите название устройства',
+    devTypePhone: 'Смартфон', devTypeTablet: 'Планшет',
+    devLimit: 'Больше устройств добавить нельзя',
+    devKeepStandard: '«Смартфон» и «Планшет» удалить нельзя',
+    devPanelTitle: 'Устройство', devSaveBtn: 'Сохранить', devDelete: 'Удалить устройство',
+    devDeleteAsk: 'Удалить устройство «{name}»? Оно исчезнет из напоминаний.',
     /* Колонка «Доставка» в списке напоминаний — проще, именительным падежом (Ярослав 15.10.26):
        «компьютер, планшет, телефон». Отдельные ключи, чтобы инспектор (remPc и выше) не задеть. */
     rlChPc: 'компьютер', rlChPhone: 'телефон', rlChTablet: 'планшет', rlChTg: 'Telegram (бот)', rlChVk: 'Макс',
@@ -254,6 +268,14 @@ export const L18N = {
     rlDelete: 'Delete', rlReally: 'Delete for sure?', rlReveal: 'Click to show the card on the canvas',
     remNoCard: 'Select a task card first', today: 'Today',
     remPc: 'On this computer', remPhone: 'On the phone', remTablet: 'On the tablet', remTg: 'Telegram (bot)', remVk: 'Max',
+    // Custom notification devices (29.11.26)
+    devAdd: 'Add device', devAddBtn: 'Add', devCancel: 'Cancel',
+    devNamePlaceholder: 'Device name', devNameEmpty: 'Enter a device name',
+    devTypePhone: 'Phone', devTypeTablet: 'Tablet',
+    devLimit: 'No more devices can be added',
+    devKeepStandard: 'Phone and Tablet cannot be deleted',
+    devPanelTitle: 'Device', devSaveBtn: 'Save', devDelete: 'Delete device',
+    devDeleteAsk: 'Delete device “{name}”? It will be removed from reminders.',
     rlChPc: 'computer', rlChPhone: 'phone', rlChTablet: 'tablet', rlChTg: 'Telegram (bot)', rlChVk: 'Max',
     /* Licence / supporting the author (03.10.26) — same order as the amounts in LicensePanel.vue */
     /* Phone app install (03.10.26) */
