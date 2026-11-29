@@ -4,7 +4,7 @@
 
 Windows desktop application + Android companion, connected over your own home network. Everything is stored locally: no cloud, no account, no telemetry. Phone sync works without the internet — over a Wi-Fi router or a cable.
 
-![The plan](screenshots/plan_en.png)
+![The plan](screenshots/plan_en.jpg)
 
 ## What it does
 
@@ -36,6 +36,8 @@ Access from the network is protected by an access key: from the computer itself 
 1. Install **`PlannerTaTe.apk`** (Android 8 or newer). The easy way is the “Install on a device” page inside the planner on the computer; the same file is in this repository at `app/PlannerTaTe.apk`.
 2. Open the app on the phone: it finds the computer on the network by itself, or you can type the address shown on the computer.
 3. Enter the access key. The key is created on the first launch — 10 characters without look-alike symbols (0/O, 1/I/L), easy to dictate.
+
+<img src="screenshots/phone_en.jpg" alt="PlannerTaTe on a phone: sync status, quick actions, Hermes and Codex chats" width="340">
 
 A one-page quick guide (in Russian) is in [`ПАМЯТКА.pdf`](ПАМЯТКА.pdf).
 
@@ -97,7 +99,7 @@ Until 29.10.2026 the source was offered under MIT; that notice lives in the repo
 
 Приложение для Windows и приложение-спутник для Android, связанные через вашу домашнюю сеть. Всё хранится локально: без облака, без учётной записи, без телеметрии. Синхронизация телефона работает без интернета — по Wi-Fi роутеру или кабелю.
 
-![План](screenshots/plan_ru.png)
+![План](screenshots/plan_ru.jpg)
 
 ## Что программа делает
 
@@ -129,6 +131,8 @@ Until 29.10.2026 the source was offered under MIT; that notice lives in the repo
 1. Установите **`PlannerTaTe.apk`** (Android 8 и новее). Проще всего — через страницу «Установка на устройство» в планировщике на компьютере; тот же файл лежит в репозитории: `app/PlannerTaTe.apk`.
 2. Откройте приложение на телефоне: оно само найдёт компьютер в сети, либо впишите адрес, показанный на компьютере.
 3. Введите ключ доступа. Ключ создаётся при первом запуске — 10 знаков без похожих символов (0/O, 1/I/L), удобно продиктовать.
+
+<img src="screenshots/phone_ru.jpg" alt="PlannerTaTe на телефоне: статус синхронизации, быстрые действия, чаты Hermes и Codex" width="340">
 
 Памятка на один лист — [`ПАМЯТКА.pdf`](ПАМЯТКА.pdf).
 
