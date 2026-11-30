@@ -45,10 +45,8 @@ pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.zipfiles,
-    a.datas,
     [],
+    exclude_binaries=True,                          # 30.11.26: сборка папкой (см. COLLECT ниже)
     name='PlannerTaTe',
     debug=False,
     bootloader_ignore_signals=False,
@@ -64,4 +62,18 @@ exe = EXE(
     entitlements_file=None,
     icon=['PlannerTaTe.ico'],
     version='PlannerTaTe_version.txt',
+)
+
+# Папочная сборка (просьба Ярослава 30.11.26): при одном exe интерфейс распаковывался
+# в %TEMP%\_MEI…, и чистка временных файлов Windows оставляла работающее приложение
+# без страниц (404). Здесь ресурсы лежат в dist/PlannerTaTe/_internal и никуда не деваются.
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.zipfiles,
+    a.datas,
+    strip=False,
+    upx=False,
+    upx_exclude=[],
+    name='PlannerTaTe',
 )

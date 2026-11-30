@@ -890,13 +890,53 @@ def start_reminder_thread():
 
 
 # --- Routes ---
+# Что показать, если файлов интерфейса нет на месте (30.11.26, баг Ярослава):
+# приложение работало как один exe и распаковывало интерфейс в %TEMP%\_MEI…;
+# чистка временных файлов удаляла эту папку, сервер отвечал пустым 404 и человек
+# видел «страница не найдена» без объяснений. Теперь вместо 404 — понятная страница.
+STALE_HTML = """<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<title>PlannerTaTe — нет файлов интерфейса</title>
+<style>
+ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+      background:#12161f;color:#e8ecf4;font:15px/1.6 "Segoe UI",system-ui,sans-serif}
+ .box{max-width:620px;padding:28px 32px;border:1px solid #2b3444;border-radius:14px;background:#171d29}
+ h1{margin:0 0 12px;font-size:20px}
+ p{margin:0 0 10px}
+ ol{margin:10px 0 0 18px;padding:0}
+ code{background:#0e1219;padding:2px 6px;border-radius:6px;font-size:13px}
+ .muted{margin-top:16px;color:#8d99ad;font-size:13px}
+</style></head><body><div class="box">
+<h1>Не удалось показать интерфейс</h1>
+<p>Файлы интерфейса PlannerTaTe пропали с диска: временную папку приложения
+очистила Windows или антивирус. Задачи и настройки при этом целы — они хранятся отдельно,
+в <code>%APPDATA%\\PlannerTaTe</code>.</p>
+<p><strong>Что сделать:</strong></p>
+<ol>
+ <li>Закройте PlannerTaTe полностью: значок в трее → «Выход».</li>
+ <li>Запустите приложение снова — файлы восстановятся сами.</li>
+</ol>
+<p class="muted">PlannerTaTe could not load its interface: the app's temporary folder was
+cleaned by Windows or an antivirus. Your tasks are safe. Quit the app from the tray icon
+and start it again — the files restore automatically.</p>
+</div></body></html>"""
+
+
+def _interface_missing():
+    """True, если собранного интерфейса нет на диске (папку распаковки удалили)."""
+    return not os.path.isfile(os.path.join(app.static_folder or "", "index.html"))
+
+
 @app.route("/")
 def index():
+    if _interface_missing():
+        return STALE_HTML, 503
     return send_from_directory(app.static_folder, "index.html")
 
 
 @app.route("/<path:path>")
 def static_files(path):
+    if _interface_missing() and path in ("", "index.html"):
+        return STALE_HTML, 503
     return send_from_directory(app.static_folder, path)
 
 

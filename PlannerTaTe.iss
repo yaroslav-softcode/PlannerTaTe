@@ -54,7 +54,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "autostart"; Description: "{cm:autostart}"; GroupDescription: "{cm:tasksgroup}"; Flags: checkedonce
 
 [Files]
-Source: "dist\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
+; 30.11.26: сборка папкой — кладём целиком dist\PlannerTaTe (exe + _internal с интерфейсом)
+Source: "dist\{#AppName}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "app\PlannerTaTe.apk"; DestDir: "{app}\app"; Flags: ignoreversion
 ; Лицензии кладём рядом с программой: проект под GPL v3 (в сборке PyQt5 под GPL v3),
 ; значит текст лицензии и список компонентов должны ехать вместе с бинарником.
