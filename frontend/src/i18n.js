@@ -78,7 +78,7 @@ export const L18N = {
     // Календарь (просьба Ярослава 15.10.26): два месяца, плашки-карточки, список карточек дня.
     calBtn: 'Календарь', calTitle: 'Календарь', calToday: 'Сегодня', calBack: 'Месяцы',
     themeLabel: 'Интерфейс',
-    calHint: 'Наведите на цветную плашку — увидите карточку; нажмите на день — покажем все карточки дня',
+    calHint: 'Наведите на цветную плашку — увидите карточку; нажмите на день — покажем все карточки дня; перетащите плашку на другой день — сменится срок карточки',
     calDayEmpty: 'В этот день нет карточек со сроком', calNoDue: 'Ни у одной карточки нет срока — в календаре пусто',
     calReveal: 'Показать на поле',
     delete: 'Удалить узел', connectFrom: 'Связать отсюда',
@@ -245,7 +245,7 @@ export const L18N = {
     // Calendar (Yaroslav's request 15.10.26)
     calBtn: 'Calendar', calTitle: 'Calendar', calToday: 'Today', calBack: 'Months',
     themeLabel: 'Interface',
-    calHint: 'Hover a color chip to preview the card; click a day to see all cards of that day',
+    calHint: 'Hover a color chip to preview the card; click a day to see all cards of that day; drag a chip to another day to change the due date of the card',
     calDayEmpty: 'No cards with a due date on this day', calNoDue: 'No card has a due date — the calendar is empty',
     calReveal: 'Show on canvas',
     delete: 'Delete node', connectFrom: 'Connect from here',

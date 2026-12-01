@@ -4426,6 +4426,30 @@ function revealReminder(id, openPanel = true) {
   liteCanvas.setDirty(true, true)
 }
 
+// Перенос срока перетаскиванием плашки в календаре (Ярослав 01.12.26, версия 2.3).
+// Меняется ТОЛЬКО дата срока карточки: время напоминания, повтор, каналы, цвет и связи не трогаем.
+// Напоминания, привязанные к задаче, остаются на своих датах — у них собственный срок.
+// Плашку календаря присылает CalendarPanel (событие move) — {id, due}.
+function moveCardDue(payload) {
+  if (readOnly.value) return                       // окно-просмотр данные не меняет
+  const id = payload && payload.id
+  const due = String((payload && payload.due) || '')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return     // пустые клетки и промахи мимо дней — отмена
+  const n = graph.getNodeById(id)
+  if (!n) return
+  const raw = toRaw(n)
+  if ((raw.due || '') === due) return              // та же дата — ничего не меняем
+  // Если карточка открыта в панели, пишем через ref: правка в сырой объект Vue-реактивность
+  // не разбудит, и в панели осталась бы старая дата.
+  const sel = selectedNode.value && toRaw(selectedNode.value)
+  if (sel && sel.id === id) selectedNode.value.due = due
+  else raw.due = due
+  buildCalendarRows()                              // плашка сразу переезжает в новую ячейку
+  if (showNotify.value) buildReminderRows()        // открытый список напоминаний — свежие даты
+  if (liteCanvas) liteCanvas.setDirty(true, true)
+  saveGraph(true)                                  // перенос фиксируем сразу, не ждём автосейва
+}
+
 function deleteReminder(id) {
   const n = graph.getNodeById(id)
   if (!n) return
@@ -5749,9 +5773,10 @@ onBeforeUnmount(() => {
            вертикальный список карточек дня в полный размер; клик по карточке — показать на поле
            (revealReminder работает по любому id узла, не только напоминания). -->
       <div v-if="showCalendar" class="cal-wrap" @click.self="showCalendar = false">
-        <CalendarPanel :lang="lang" :rows="calendarRows"
+        <CalendarPanel :lang="lang" :rows="calendarRows" :read-only="readOnly"
                        @close="showCalendar = false"
-                       @reveal="(id) => { revealReminder(id, false); showCalendar = false }" />
+                       @reveal="(id) => { revealReminder(id, false); showCalendar = false }"
+                       @move="moveCardDue" />
       </div>
 
       <!-- Пометка «только просмотр» (сохранённая копия на телефоне/планшете) -->

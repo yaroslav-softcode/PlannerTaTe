@@ -15,8 +15,9 @@ import { L18N, MONTHS, WD_SHORT } from '../i18n.js'
 const props = defineProps({
   lang: { type: String, default: 'ru' },
   rows: { type: Array, default: () => [] },   // {id, due, color, w, h, img}
+  readOnly: { type: Boolean, default: false }, // окно-просмотр: срок переносить нельзя
 })
-const emit = defineEmits(['close', 'reveal'])
+const emit = defineEmits(['close', 'reveal', 'move'])
 
 const loc = computed(() => (props.lang === 'en' ? 'en' : 'ru'))
 function t(k) {
@@ -119,6 +120,7 @@ function dayLabel(iso) {
 // заставляло окно «дёргаться» (баг Ярослава 29.11.26).
 const hover = ref(null)
 function onChipEnter(ev, r) {
+  if (drag.value) return                      // идёт перенос — превью не показываем
   const rc = ev.currentTarget.getBoundingClientRect()
   const pw = r.w + IMG_PAD * 2, ph = r.h + IMG_PAD * 2
   // Ряд ячейки в сетке месяца: 0 — первая неделя. В сетке 7 колонок.
@@ -134,6 +136,76 @@ function onChipEnter(ev, r) {
   if (y + ph > window.innerHeight - 6) y = window.innerHeight - ph - 6
   if (y < 6) y = 6
   hover.value = { row: r, x, y }
+}
+
+// --- Перенос срока карточки перетаскиванием плашки (Ярослав 01.12.26, версия 2.3) ------------
+// Плашку дня — полоску задачи или кружок напоминания — можно перетащить на другой день:
+// у карточки меняется ТОЛЬКО дата срока (App.vue: moveCardDue). Клик без движения работает
+// как раньше — открывает день. Порог движения 4 px, как у клика по видео-карточке на холсте.
+const DRAG_PX = 4
+const drag = ref(null)        // { id, due, color, notify, w, h, x, y, target }
+let press = null              // { r, iso, x0, y0, w, h }
+let suppressClick = false     // клик, который браузер выдаёт после переноса, день не открывает
+
+function onChipDown(ev, r, iso) {
+  if (props.readOnly) return                     // окно-просмотр данные не меняет
+  if (ev.button !== undefined && ev.button !== 0) return
+  // Протяжка мышью не должна «выделять» цифры дат, как при выделении текста на странице
+  // (баг Ярослава 01.12.26). Снимаем уже начатое выделение; новому не даёт начаться
+  // user-select: none на .cal в стилях.
+  const sel = window.getSelection && window.getSelection()
+  if (sel && sel.rangeCount) sel.removeAllRanges()
+  const rc = ev.currentTarget.getBoundingClientRect()
+  press = { r, iso, x0: ev.clientX, y0: ev.clientY, w: rc.width, h: rc.height }
+  window.addEventListener('pointermove', onChipMove)
+  window.addEventListener('pointerup', onChipUp)
+  window.addEventListener('pointercancel', onChipUp)
+}
+
+// День под точкой экрана: пустая клетка-заглушка и место вне календаря дают '' — перенос отменяется.
+function dayAt(x, y) {
+  const el = document.elementFromPoint(x, y)
+  const cell = el && el.closest ? el.closest('.cal-cell') : null
+  return (cell && cell.dataset && cell.dataset.iso) || ''
+}
+
+function onChipMove(ev) {
+  if (!press) return
+  if (!drag.value) {
+    if (Math.abs(ev.clientX - press.x0) < DRAG_PX && Math.abs(ev.clientY - press.y0) < DRAG_PX) return
+    hover.value = null                           // увеличенное превью на время переноса не нужно
+    drag.value = { id: press.r.id, due: press.iso, color: press.r.color, notify: !!press.r.notify,
+                   w: press.w, h: press.h, x: ev.clientX, y: ev.clientY, target: press.iso }
+    document.body.style.cursor = 'grabbing'
+  }
+  drag.value.x = ev.clientX
+  drag.value.y = ev.clientY
+  drag.value.target = dayAt(ev.clientX, ev.clientY)
+}
+
+function endChipPress() {
+  window.removeEventListener('pointermove', onChipMove)
+  window.removeEventListener('pointerup', onChipUp)
+  window.removeEventListener('pointercancel', onChipUp)
+}
+
+function onChipUp(ev) {
+  const d = drag.value
+  endChipPress()
+  press = null
+  document.body.style.cursor = ''
+  if (!d) return
+  drag.value = null
+  // Клик, который браузер выдаст после pointerup, день не открывает (флаг снимается сам).
+  suppressClick = true
+  setTimeout(() => { suppressClick = false }, 300)
+  const iso = d.target || dayAt(ev.clientX, ev.clientY) || ''
+  if (iso && iso !== d.due) emit('move', { id: d.id, due: iso })
+}
+
+function onChipClick(iso) {
+  if (suppressClick) { suppressClick = false; return }
+  openDay(iso)
 }
 </script>
 
@@ -159,16 +231,19 @@ function onChipEnter(ev, r) {
           <div class="cal-grid">
             <div v-for="(cell, ci) in mo.cells" :key="ci" class="cal-cell"
                  :class="{ empty: !cell, today: cell && cell.iso === todayIso,
-                          has: cell && byDay.has(cell.iso) }"
+                          has: cell && byDay.has(cell.iso),
+                          drop: cell && drag && drag.target === cell.iso }"
+                 :data-iso="cell ? cell.iso : ''"
                  @click="cell && openDay(cell.iso)">
               <template v-if="cell">
                 <div class="cal-date">{{ cell.d }}</div>
                 <div class="cal-chips">
                   <i v-for="r in shownChips(cell.iso)" :key="r.id" class="cal-chip"
-                     :class="{ rem: r.notify }"
+                     :class="{ rem: r.notify, dragging: drag && drag.id === r.id }"
                      :style="{ background: r.color || 'var(--muted)' }"
                      @mouseenter="onChipEnter($event, r)" @mouseleave="hover = null"
-                     @click.stop="openDay(cell.iso)"></i>
+                     @pointerdown="onChipDown($event, r, cell.iso)"
+                     @click.stop="onChipClick(cell.iso)"></i>
                   <span v-if="chips(cell.iso).length > 8" class="cal-more">+{{ chips(cell.iso).length - 7 }}</span>
                 </div>
               </template>
@@ -206,6 +281,14 @@ function onChipEnter(ev, r) {
            :style="{ left: hover.x + 'px', top: hover.y + 'px',
                      width: (hover.row.w + IMG_PAD * 2) + 'px', height: (hover.row.h + IMG_PAD * 2) + 'px' }" />
     </Teleport>
+
+    <!-- Плашка-призрак при переносе срока на другой день (версия 2.3): едет за курсором,
+         pointer-events: none — иначе перекрывала бы день под собой при поиске цели. -->
+    <Teleport to="body">
+      <div v-if="drag" class="cal-ghost" :class="{ rem: drag.notify }"
+           :style="{ left: drag.x + 'px', top: drag.y + 'px', width: drag.w + 'px',
+                     height: drag.h + 'px', background: drag.color || 'var(--muted)' }"></div>
+    </Teleport>
   </div>
 </template>
 
@@ -216,6 +299,9 @@ function onChipEnter(ev, r) {
   width: 880px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); overflow: auto;
   background: var(--panel-bg); color: var(--text); border: 1px solid var(--panel-border);
   border-radius: var(--radius); box-shadow: var(--panel-shadow); backdrop-filter: var(--panel-blur);
+  /* Календарь — не текст: протяжка мышью (перенос плашки) не должна выделять цифры дат.
+     Ярослав 01.12.26: при переносе «все ячейки выделялись, как текст». */
+  -webkit-user-select: none; user-select: none;
 }
 /* Режим дня: карточки идут столбцом, широкая модалка не нужна — вдвое уже (Ярослав 15.10.26) */
 .cal.daymode { width: 440px; }
@@ -260,8 +346,17 @@ function onChipEnter(ev, r) {
    (Ярослав 15.10.26: «кружки маленькие, два кружка могут занимать одно место»:
    ряд = 2 полоски, или 4 кружка, или полоска + два кружка). */
 .cal-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 3px; align-items: center; }
-.cal-chip { display: block; height: 8px; border-radius: 3px; cursor: pointer; grid-column: span 2; }
+.cal-chip { display: block; height: 8px; border-radius: 3px; cursor: pointer; grid-column: span 2; touch-action: none; }
 .cal-chip:hover { filter: brightness(1.25); }
+/* Перенос срока (2.3): исходная плашка гаснет, день-цель подсвечивается рамкой акцента,
+   за курсором едет полупрозрачный призрак. */
+.cal-chip.dragging { opacity: .3; }
+.cal-cell.drop { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.cal-ghost {
+  position: fixed; z-index: 90; pointer-events: none; transform: translate(-50%, -50%);
+  border-radius: 3px; opacity: .8; box-shadow: 0 0 0 2px var(--panel-bg);
+}
+.cal-ghost.rem { border-radius: 50%; }
 /* напоминание — кружок, а не полоска (выбор Ярослава 15.10.26): форма сразу говорит «это время» */
 .cal-chip.rem { width: 10px; height: 10px; border-radius: 50%; grid-column: span 1; justify-self: center; align-self: center; }
 .cal-more { font-size: 9.5px; line-height: 10px; color: var(--muted); align-self: center; grid-column: span 1; }
