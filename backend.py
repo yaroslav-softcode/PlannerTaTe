@@ -3749,21 +3749,53 @@ def api_open_url():
 # пользуются по очереди, каждый push — порция 16 кГц моно float32.
 import base64
 import atexit
+import zipfile
 
 SPEECH_DIR = os.path.join(RES_DIR, 'speech')
 _speech_proc = None
 _speech_lock = threading.Lock()
 
 
+_SPEECH_FILES = (('en-ru-uk.tzf', 38257705), ('silero_vad.onnx', 2204103))
+
+
+def _speech_extract():
+    """Модели для ПК (перевыпуск 2.5): отдельно в сборке их нет — они уже лежат в APK
+    телефона (assets/speech/*). Распаковываем один раз в папку данных (BASE_DIR/speech)."""
+    dst_dir = os.path.join(BASE_DIR, 'speech')
+    os.makedirs(dst_dir, exist_ok=True)
+    apk = _apk_file()
+    out = {}
+    with zipfile.ZipFile(apk) as z:
+        for name, size in _SPEECH_FILES:
+            dst = os.path.join(dst_dir, name)
+            if not (os.path.exists(dst) and os.path.getsize(dst) == size):
+                tmp = dst + '.tmp'
+                with z.open('assets/speech/' + name) as src, open(tmp, 'wb') as f:
+                    shutil.copyfileobj(src, f, 1 << 20)
+                os.replace(tmp, dst)
+            out[name] = dst
+    return out['en-ru-uk.tzf'], out['silero_vad.onnx']
+
+
 def _speech_paths():
-    """Помощник и модели: в сборке (RES_DIR/speech) или рядом с программой (PROG_DIR/speech)."""
+    """Помощник — в сборке (RES_DIR/speech) или рядом с программой (PROG_DIR/speech);
+    модели — рядом с помощником (в исходниках это speech/ проекта) или из APK в BASE_DIR/speech."""
+    exe = None
     for d in (os.path.join(RES_DIR, 'speech'), os.path.join(PROG_DIR, 'speech')):
-        exe = os.path.join(d, 'tinyasr-server.exe')
+        e = os.path.join(d, 'tinyasr-server.exe')
+        if os.path.exists(e):
+            exe = e
+            break
+    if exe is None:
+        raise RuntimeError('не найден speech/tinyasr-server.exe')
+    for d in (os.path.dirname(exe), os.path.join(PROG_DIR, 'speech')):
         model = os.path.join(d, 'en-ru-uk.tzf')
         vad = os.path.join(d, 'silero_vad.onnx')
-        if os.path.exists(exe) and os.path.exists(model) and os.path.exists(vad):
+        if os.path.exists(model) and os.path.exists(vad):
             return exe, model, vad
-    raise RuntimeError('не найдены speech/tinyasr-server.exe и модели распознавания')
+    model, vad = _speech_extract()
+    return exe, model, vad
 
 
 def _speech_start_proc():

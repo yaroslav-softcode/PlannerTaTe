@@ -68,6 +68,11 @@ Source: "mcp\plannertate_mcp.exe"; DestDir: "{app}\mcp"; Flags: ignoreversion
 Source: "mcp\plannertate_mcp_standalone.py"; DestDir: "{app}\mcp"; Flags: ignoreversion
 Source: "mcp\hermes_chat_reply.py"; DestDir: "{app}\mcp"; Flags: ignoreversion
 
+[InstallDelete]
+; Перевыпуск 2.5: модель для ПК теперь берётся из APK, старая копия в _internal\speech не нужна
+Type: files; Name: "{app}\_internal\speech\en-ru-uk.tzf"
+Type: files; Name: "{app}\_internal\speech\silero_vad.onnx"
+
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
