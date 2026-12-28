@@ -1,0 +1,20 @@
+[package]
+name = "tinyasr-server"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "tinyasr-server"
+path = "src/main.rs"
+
+[dependencies]
+tinyasr = { path = "../tinyasr" }
+serde_json = "1"
+base64 = "0.22"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"

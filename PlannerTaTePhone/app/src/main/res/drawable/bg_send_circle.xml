@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Круглая кнопка «Отправить» в чате (28.12.26): цвет бренда, как у прежней кнопки bg_btn_te. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/brand_te"/>
+</shape>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Статусы — тот же состав и порядок, что в панели карточки на компьютере
+         (03.10.26, замечание Ярослава): — , Готово, В работе, Ожидает, Проблема.
+         Подписи берём из @string, чтобы они переводились вместе с языком приложения. -->
+    <string-array name="status_values">
+        <item>@string/status_none</item>
+        <item>@string/status_done</item>
+        <item>@string/status_wip</item>
+        <item>@string/status_waiting</item>
+        <item>@string/status_problem</item>
+    </string-array>
+
+    <!-- Ключи статусов для компьютера: порядок строго как в status_values.
+         translatable="false" — это не текст для человека, а значения протокола. -->
+    <string-array name="status_keys" translatable="false">
+        <item>none</item>
+        <item>done</item>
+        <item>wip</item>
+        <item>waiting</item>
+        <item>problem</item>
+    </string-array>
+    <string-array name="repeat_values">
+        <item>once</item>
+        <item>daily</item>
+        <item>weekly</item>
+        <item>weekdays</item>
+        <item>monthly</item>
+        <item>yearly</item>
+    </string-array>
+    <string-array name="repeat_labels">
+        <item>@string/rep_once</item>
+        <item>@string/rep_daily</item>
+        <item>@string/rep_weekly</item>
+        <item>@string/rep_weekdays</item>
+        <item>@string/rep_monthly</item>
+        <item>@string/rep_yearly</item>
+    </string-array>
+</resources>

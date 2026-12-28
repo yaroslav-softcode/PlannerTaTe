@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Плавающая кнопка «назад» поверх холста: полупрозрачный тёмный круг с тонкой светлой
+     каймой, чтобы читалась и на светлой, и на тёмной странице внутри WebView. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#55FFFFFF">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#C2172030"/>
+            <stroke android:width="1dp" android:color="#40FFFFFF"/>
+        </shape>
+    </item>
+</ripple>

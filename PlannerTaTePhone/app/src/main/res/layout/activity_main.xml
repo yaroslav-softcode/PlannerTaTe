@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Главный экран «Пульт» (23.11.26, выбран Ярославом из пяти макетов).
+     Верх: логотип PlannerTaTe, динамик (ic_speaker), будильник, статус — как было.
+     Ниже плитки 2×2 (иконка и подпись по центру, без подписей-пояснений):
+       Новая задача | Планировщик
+       Синхронизировать | Файл на компьютер
+     Дальше чаты, «Сегодня» и настройки. Нижней панели нет (23.11.26). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <ScrollView android:id="@+id/mainScroll"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:fillViewport="true" android:clipToPadding="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="20dp">
+
+            <LinearLayout android:id="@+id/logoRow" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="horizontal"
+                android:baselineAligned="false" android:gravity="center_vertical">
+                <TextView android:id="@+id/appTitle" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:text="@string/logo_app"
+                    android:textSize="26sp" android:textStyle="bold" android:textColor="@color/app_text"
+                    android:includeFontPadding="false"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/logo_ma" android:textSize="26sp" android:textStyle="bold"
+                    android:textColor="@color/brand_ma" android:includeFontPadding="false"/>
+                <com.plannertate.phone.GradientTextView android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:text="@string/logo_te"
+                    android:textSize="26sp" android:textStyle="bold" android:includeFontPadding="false"/>
+
+                <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+                <!-- «Звук с компьютера» — динамик, как был в приложении -->
+                <ImageButton android:id="@+id/btnPcAudio"
+                    android:layout_width="40dp" android:layout_height="40dp"
+                    android:padding="8dp" android:scaleType="centerInside"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:tint="@color/brand_te"
+                    android:contentDescription="@string/audio_notif"
+                    android:src="@drawable/ic_speaker"/>
+                <!-- «Выключить сигнал» напоминаний -->
+                <ImageButton android:id="@+id/btnSilence"
+                    android:layout_width="40dp" android:layout_height="40dp"
+                    android:padding="8dp" android:scaleType="centerInside"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:tint="@color/brand_te"
+                    android:contentDescription="@string/silence_cd"
+                    android:src="@drawable/ic_alarm"/>
+            </LinearLayout>
+
+            <TextView android:id="@+id/statusText" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                android:text="@string/status_init" android:textSize="14sp"
+                android:textColor="@color/app_muted"/>
+
+            <TextView android:id="@+id/permHint" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                android:visibility="gone" android:textSize="13sp" android:textColor="@color/brand_te"
+                android:background="?attr/selectableItemBackground"/>
+
+            <!-- ── Плитки 2×2: иконка и подпись по центру ── -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginTop="18dp">
+                <LinearLayout android:id="@+id/btnNew"
+                    android:layout_width="0dp" android:layout_height="104dp"
+                    android:layout_weight="1" android:layout_marginEnd="6dp"
+                    android:orientation="vertical" android:gravity="center"
+                    android:background="@drawable/bg_tile" android:padding="12dp"
+                    android:clickable="true" android:focusable="true">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="＋" android:textSize="24sp" android:textColor="#B9A9FF"
+                        android:gravity="center" android:includeFontPadding="false"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:text="@string/btn_new"
+                        android:textSize="15sp" android:textStyle="bold" android:textColor="@color/app_text"
+                        android:gravity="center"/>
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/btnPlanner"
+                    android:layout_width="0dp" android:layout_height="104dp"
+                    android:layout_weight="1" android:layout_marginStart="6dp"
+                    android:orientation="vertical" android:gravity="center"
+                    android:background="@drawable/bg_tile" android:padding="12dp"
+                    android:clickable="true" android:focusable="true">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="◈" android:textSize="24sp" android:textColor="#FFC454"
+                        android:gravity="center" android:includeFontPadding="false"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:text="@string/btn_planner"
+                        android:textSize="15sp" android:textStyle="bold" android:textColor="@color/app_text"
+                        android:gravity="center"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginTop="10dp">
+                <LinearLayout android:id="@+id/btnSync"
+                    android:layout_width="0dp" android:layout_height="104dp"
+                    android:layout_weight="1" android:layout_marginEnd="6dp"
+                    android:orientation="vertical" android:gravity="center"
+                    android:background="@drawable/bg_tile" android:padding="12dp"
+                    android:clickable="true" android:focusable="true">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="↻" android:textSize="24sp" android:textColor="#7FD0F7"
+                        android:gravity="center" android:includeFontPadding="false"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:text="@string/btn_sync"
+                        android:textSize="15sp" android:textStyle="bold" android:textColor="@color/app_text"
+                        android:gravity="center"/>
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/btnSendFile"
+                    android:layout_width="0dp" android:layout_height="104dp"
+                    android:layout_weight="1" android:layout_marginStart="6dp"
+                    android:orientation="vertical" android:gravity="center"
+                    android:background="@drawable/bg_tile" android:padding="12dp"
+                    android:clickable="true" android:focusable="true">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="⇪" android:textSize="24sp" android:textColor="#7BE0A3"
+                        android:gravity="center" android:includeFontPadding="false"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:text="@string/tile_file_label"
+                        android:textSize="15sp" android:textStyle="bold" android:textColor="@color/app_text"
+                        android:gravity="center"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ── Чаты ── -->
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="22dp" android:text="@string/section_chats"
+                android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.09"
+                android:textAllCaps="true" android:textColor="@color/app_muted"/>
+
+            <LinearLayout android:id="@+id/btnHermes"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:orientation="horizontal"
+                android:background="@drawable/bg_tile" android:padding="12dp"
+                android:gravity="center_vertical" android:clickable="true" android:focusable="true">
+                <TextView android:layout_width="42dp" android:layout_height="42dp"
+                    android:background="@drawable/bg_avatar" android:gravity="center"
+                    android:text="◆" android:textSize="18sp" android:textColor="#CBD8FF"/>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/btn_hermes" android:textSize="15sp" android:textStyle="bold"
+                        android:textColor="@color/app_text"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/chat_hermes_sub" android:textSize="12sp"
+                        android:textColor="@color/app_muted"/>
+                </LinearLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="›" android:textSize="20sp" android:textColor="@color/app_muted"/>
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/btnCodex"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:orientation="horizontal"
+                android:background="@drawable/bg_tile" android:padding="12dp"
+                android:gravity="center_vertical" android:clickable="true" android:focusable="true">
+                <TextView android:layout_width="42dp" android:layout_height="42dp"
+                    android:background="@drawable/bg_avatar" android:gravity="center"
+                    android:text="◇" android:textSize="18sp" android:textColor="#CBD8FF"/>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/btn_codex" android:textSize="15sp" android:textStyle="bold"
+                        android:textColor="@color/app_text"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/chat_codex_sub" android:textSize="12sp"
+                        android:textColor="@color/app_muted"/>
+                </LinearLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="›" android:textSize="20sp" android:textColor="@color/app_muted"/>
+            </LinearLayout>
+
+            <!-- ── Сегодня: строки задач и файлов рисует код ── -->
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="22dp" android:text="@string/section_today"
+                android:textSize="12sp" android:textStyle="bold" android:letterSpacing="0.09"
+                android:textAllCaps="true" android:textColor="@color/app_muted"/>
+
+            <LinearLayout android:id="@+id/newList" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical"
+                android:layout_marginTop="8dp" android:visibility="gone"/>
+
+            <LinearLayout android:id="@+id/filesList" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical"
+                android:layout_marginTop="8dp" android:visibility="gone"/>
+
+            <!-- ── Настройки: адрес, ключ, язык, устройство ── -->
+            <View android:layout_width="match_parent" android:layout_height="1dp"
+                android:layout_marginTop="24dp" android:background="#22FFFFFF"/>
+
+            <LinearLayout android:id="@+id/settingsBox" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical">
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:text="@string/addr_label"
+                    android:textSize="13sp" android:textColor="@color/app_muted"/>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginTop="6dp" android:gravity="center_vertical">
+                    <EditText android:id="@+id/addrEdit" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="1"
+                        android:hint="@string/addr_hint" android:inputType="textUri"
+                        android:maxLines="1" android:textSize="14sp"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnSaveAddr"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/addr_save"/>
+                </LinearLayout>
+
+                <Button android:id="@+id/btnFindPc" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                    android:text="@string/find_pc"/>
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:text="@string/key_label"
+                    android:textSize="13sp" android:textColor="@color/app_muted"/>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginTop="6dp" android:gravity="center_vertical">
+                    <EditText android:id="@+id/keyEdit" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="1"
+                        android:hint="@string/key_hint" android:inputType="textCapCharacters"
+                        android:maxLines="1" android:textSize="14sp" android:letterSpacing="0.08"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnSaveKey"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/key_save"/>
+                </LinearLayout>
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:text="@string/lang_label"
+                    android:textSize="13sp" android:textColor="@color/app_muted"/>
+
+                <Spinner android:id="@+id/spLang" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="4dp"/>
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:text="@string/device_label"
+                    android:textSize="13sp" android:textColor="@color/app_muted"/>
+                <Spinner android:id="@+id/spDevice" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="4dp"/>
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnSettings"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/settings_label"/>
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

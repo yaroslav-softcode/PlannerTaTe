@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Чат с Hermes (06.10.26): шапка с «назад», лента сообщений и строка ввода.
+     Просто и в палитре приложения — без лишних деталей. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:fitsSystemWindows="true">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="8dp" android:paddingEnd="16dp" android:paddingTop="8dp"
+        android:paddingBottom="4dp">
+        <TextView android:id="@+id/btnBack" android:layout_width="48dp" android:layout_height="48dp"
+            android:gravity="center" android:text="@string/back_arrow" android:textSize="24sp"
+            android:textColor="@color/app_text"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"/>
+        <TextView android:id="@+id/chatTitle" android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp" android:text="@string/chat_title"
+            android:textSize="19sp" android:textStyle="bold" android:textColor="@color/app_text"/>
+    </LinearLayout>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1">
+        <ScrollView android:id="@+id/chatScroll" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:fillViewport="true">
+            <LinearLayout android:id="@+id/msgList" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical"
+                android:padding="12dp"/>
+        </ScrollView>
+        <TextView android:id="@+id/chatEmpty" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_gravity="center"
+            android:gravity="center" android:padding="24dp" android:textSize="14sp"
+            android:textColor="@color/app_muted" android:text="@string/chat_empty"/>
+    </FrameLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="bottom"
+        android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="8dp" android:paddingBottom="8dp">
+        <!-- Приложить файл (06.10.26): значок-скрепка, форма — линиями, цвет — из темы -->
+        <FrameLayout android:id="@+id/btnAttach" android:layout_width="22dp" android:layout_height="42dp"
+            android:layout_marginEnd="2dp" android:layout_gravity="bottom"
+            android:clickable="true" android:focusable="true"
+            android:background="?attr/selectableItemBackgroundBorderless">
+            <ImageView android:id="@+id/icAttach" android:layout_width="22dp" android:layout_height="22dp"
+                android:layout_marginTop="8dp" android:src="@drawable/ic_attach" android:tint="@color/brand_te"
+                android:contentDescription="@string/chat_attach"/>
+        </FrameLayout>
+        <!-- Голосовой ввод (28.12.26): два микрофона — RU и EN -->
+            <LinearLayout android:id="@+id/btnMicRu" android:layout_width="34dp" android:layout_height="42dp"
+                android:layout_marginEnd="2dp" android:layout_gravity="bottom" android:orientation="vertical"
+                android:gravity="center_horizontal" android:clickable="true" android:focusable="true"
+                android:background="?attr/selectableItemBackgroundBorderless">
+                <ImageView android:id="@+id/icMicRu" android:layout_width="22dp" android:layout_height="22dp"
+                    android:layout_marginTop="4dp" android:src="@drawable/ic_mic" android:tint="@color/brand_te"
+                    android:contentDescription="@string/speech_mic_ru"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="-2dp" android:text="RU" android:textSize="9sp"
+                    android:textStyle="bold" android:textColor="@color/brand_te"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/btnMicEn" android:layout_width="34dp" android:layout_height="42dp"
+                android:layout_marginEnd="2dp" android:layout_gravity="bottom" android:orientation="vertical"
+                android:gravity="center_horizontal" android:clickable="true" android:focusable="true"
+                android:background="?attr/selectableItemBackgroundBorderless">
+                <ImageView android:id="@+id/icMicEn" android:layout_width="22dp" android:layout_height="22dp"
+                    android:layout_marginTop="4dp" android:src="@drawable/ic_mic" android:tint="@color/brand_te"
+                    android:contentDescription="@string/speech_mic_en"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="-2dp" android:text="EN" android:textSize="9sp"
+                    android:textStyle="bold" android:textColor="@color/brand_te"/>
+            </LinearLayout>
+        <EditText android:id="@+id/chatInput" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:hint="@string/chat_hint"
+            android:inputType="textCapSentences|textMultiLine" android:maxLines="4"
+            android:textSize="15sp" android:importantForAutofill="no"/>
+        <!-- Отправить (28.12.26): маленькая круглая кнопка со стрелкой вправо -->
+        <ImageButton android:id="@+id/btnChatSend"
+            android:layout_width="42dp" android:layout_height="42dp"
+            android:layout_marginStart="6dp" android:layout_gravity="bottom"
+            android:src="@drawable/ic_send_arrow" android:padding="9dp" android:scaleType="fitCenter"
+            android:background="@drawable/bg_send_circle"
+            android:contentDescription="@string/chat_send"
+            android:stateListAnimator="@null"/>
+    </LinearLayout>
+</LinearLayout>

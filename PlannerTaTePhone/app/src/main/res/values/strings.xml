@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PlannerTaTe</string>
+    <string name="logo_app">Planner</string>
+    <string name="logo_ma">Ta</string>
+    <string name="logo_te">Te</string>
+    <string name="btn_sync">Синхронизировать</string>
+    <string name="btn_planner">Планировщик</string>
+    <string name="btn_new">Новая задача</string>
+    <string name="btn_new_reminder">Напоминание</string>
+    <string name="tile_new_sub">карточка на холст</string>
+    <string name="tile_reminder_sub">дело с напоминанием</string>
+    <string name="tile_planner_sub">холст с карточками</string>
+    <string name="tile_file_sub">на компьютер</string>
+    <string name="section_chats">Чаты</string>
+    <string name="section_today">Сегодня</string>
+    <string name="chat_hermes_sub">ответ придёт с компьютера</string>
+    <string name="chat_codex_sub">файлы и задачи на ПК</string>
+    <string name="tile_file_label">Файл на компьютер</string>
+    <string name="settings_short">Настройки</string>
+    <string name="status_init">Готово к работе</string>
+    <string name="addr_label">Адрес компьютера в домашней сети</string>
+    <string name="addr_hint">http://192.168.0.101:5001</string>
+    <string name="addr_save">Сохранить</string>
+    <string name="addr_saved">Адрес сохранён</string>
+    <string name="task_title">Задача</string>
+    <string name="task_desc">Описание</string>
+    <string name="task_status">Статус</string>
+    <string name="task_due">Срок</string>
+    <string name="date_hint">дд.мм.гг</string>
+    <string name="time_hint">чч:мм</string>
+    <string name="remind_label">Напоминание</string>
+    <string name="remind_time">Время напоминания</string>
+    <string name="need_due">Для напоминания нужен срок — выберите дату</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+    <string name="back">‹ Назад</string>
+    <string name="planner_need_sync">Сохранённой копии ещё нет.
+Нажмите «Синхронизировать» на главном экране — приложение скачает версию страницы с компьютера, и её можно будет открывать без компьютера.</string>
+    <string name="new_task_hint">Запись сохранится в телефоне и уедет на компьютер при следующей синхронизации. Повторение напоминания можно поменять на компьютере.</string>
+    <string name="saved_to_queue">Сохранено. Ждёт отправки: %1$d</string>
+    <string name="fill_title">Впишите название задачи</string>
+    <string name="stop_alarm">Стоп</string>
+    <string name="perm_full_screen">Чтобы будильник открывался на весь экран, разрешите всплывающие уведомления — нажмите здесь.</string>
+    <string name="back_arrow">←</string>
+    <string name="no_title">Без названия</string>
+    <string name="more_tasks">и ещё %1$d…</string>
+    <string name="task_subs">Подзадачи</string>
+    <string name="subs_hint">по одной в строке — каждая станет отдельной карточкой</string>
+    <string name="subs_mark">подзадач: %1$d</string>
+    <string name="remind_date">Дата напоминания</string>
+    <string name="repeat_label">Повторение</string>
+    <string name="where_label">Куда придёт</string>
+    <string name="ch_phone">На телефоне</string>
+    <string name="ch_pc">На компьютере</string>
+    <string name="ch_tablet">На планшете</string>
+    <string name="rep_once">однократно</string>
+    <string name="rep_daily">ежедневно</string>
+    <string name="rep_weekly">еженедельно</string>
+    <string name="rep_weekdays">по будням</string>
+    <string name="rep_monthly">ежемесячно</string>
+    <string name="rep_yearly">ежегодно</string>
+    <string name="key_label">Ключ доступа к компьютеру</string>
+    <string name="key_hint">из файла access_key.txt на компьютере</string>
+    <string name="key_save">Сохранить</string>
+    <string name="key_saved">Ключ сохранён</string>
+    <string name="find_pc">Найти компьютер в сети</string>
+    <string name="find_pc_going">Ищу компьютер в сети…</string>
+    <string name="find_pc_found">Компьютер найден: %1$s</string>
+    <string name="find_pc_none">Компьютер не найден. Телефон и компьютер должны быть в одной сети Wi-Fi, компьютер — включён. Адрес можно ввести руками выше.</string>
+    <string name="status_none">—</string>
+    <string name="status_done">Готово</string>
+    <string name="status_wip">В работе</string>
+    <string name="status_waiting">Ожидает</string>
+    <string name="status_problem">Проблема</string>
+    <string name="queue_header">Ожидают синхронизации</string>
+    <string name="settings_show">Развернуть настройки</string>
+    <string name="settings_hide">Свернуть настройки</string>
+    <string name="settings_label">Настройки: компьютер, ключ, язык</string>
+    <string name="lang_label">Язык приложения</string>
+    <string name="sync_prefix">Синхронизация: %1$s</string>
+    <string name="queue_waiting">Ждут отправки: %1$d</string>
+    <string name="alarms_placed">Будильников поставлено: %1$d</string>
+    <string name="autosync_line">Автосинхронизация: %1$s · ближайшая %2$s</string>
+    <string name="sync_failed_prefix">Не получилось: %1$s</string>
+    <string name="meta_due"> · до %1$s</string>
+    <string name="meta_remind"> · напомнить %1$s</string>
+    <string name="notify_alarms_channel">Будильники</string>
+    <string name="notify_alarms_desc">Напоминания из панели PlannerTaTe — звонят мелодией будильника</string>
+    <string name="sync_no_pc">Адрес компьютера не найден — на главном экране нажмите «Найти компьютер в сети»</string>
+    <string name="sync_need_key">нужен ключ доступа: введите его на главном экране (файл access_key.txt на компьютере)</string>
+    <string name="sync_pc_answer">компьютер ответил %1$d</string>
+    <string name="sync_file_fail">файл не скачался (%1$d)</string>
+    <string name="sync_result">Скачано файлов: %1$d. Напоминаний: %2$d. Отправлено задач: %3$d. Ждёт отправки: %4$d.</string>
+    <string name="device_label">Это устройство</string>
+    <string name="dev_missing">%1$s — нет на компьютере</string>
+    <string name="device_phone_lbl">Смартфон</string>
+    <string name="device_tablet_lbl">Планшет</string>
+    <string name="dev_switch_hint">Устройства приходят с компьютера при синхронизации</string>
+    <string name="nearest_prefix">Ближайшее напоминание: %1$s</string>
+    <string name="alarms_until">Будильники расписаны до %1$s</string>
+    <string name="alarms_until_soon">Будильники расписаны только до %1$s — синхронизируйтесь с компьютером</string>
+    <string name="alarms_none">Будильники не поставлены — синхронизируйтесь с компьютером</string>
+    <string name="setup_applied">Настройки получены: адрес и ключ подставлены</string>
+    <string name="silence_cd">Сигнал напоминаний</string>
+    <string name="silence_cd_bell">Сигнал напоминаний: звук уведомления. Нажми — будет тихо</string>
+    <string name="silence_cd_muted">Сигнал напоминаний: тихо. Нажми — будет звонить будильник</string>
+    <string name="silence_cd_alarm">Сигнал напоминаний: будильник. Нажми — будет звук уведомления</string>
+    <string name="silence_bell">Напоминания: один раз звуком уведомления</string>
+    <string name="silence_muted">Напоминания: тихо, без звука</string>
+    <string name="silence_alarm">Напоминания: звонят будильником</string>
+    <string name="notify_bell_channel">Напоминания (звук уведомления)</string>
+    <string name="notify_bell_desc">Напоминания из панели PlannerTaTe — один раз звуком уведомления</string>
+    <!-- Файлы (на компьютер и с компьютера) и чат с Hermes (06.10.26, просьба Ярослава) -->
+    <string name="btn_send_file">Отправить файл на компьютер</string>
+    <string name="btn_hermes">Hermes чат</string>
+    <string name="btn_codex">Codex чат</string>
+    <string name="share_title">Куда отправить файл?</string>
+    <string name="share_to_hermes">В Hermes чат</string>
+    <string name="share_to_codex">В Codex чат</string>
+    <string name="share_sent">Отправлено: %1$d из %2$d</string>
+    <string name="share_no_file">Файл не получен — попробуйте «Поделиться» ещё раз</string>
+    <string name="share_sending">Отправляю: %1$s</string>
+    <string name="share_file_word">файл</string>
+    <string name="files_header">Файлы с компьютера</string>
+    <string name="file_where_msg">Файл лежит в папке:\n%1$s</string>
+    <string name="file_open">Открыть</string>
+    <string name="file_close">Закрыть</string>
+    <string name="file_open_fail">Не удалось открыть. Файл: %1$s</string>
+    <string name="file_open_folder">Папка</string>
+    <string name="file_folder_fail">Не удалось открыть папку. Файл лежит: %1$s</string>
+    <string name="file_hide">Скрыть</string>
+    <string name="files_more">и ещё %1$d…</string>
+    <string name="files_got">Получено файлов с компьютера: %1$d</string>
+    <string name="file_downloading">Скачивается с компьютера…</string>
+    <string name="file_waiting_pc">Ждёт связи с компьютером…</string>
+    <string name="send_files_going">Отправляю файлы на компьютер…</string>
+    <string name="send_files_done">Отправлено на компьютер: %1$d из %2$d</string>
+    <string name="send_files_fail">Не удалось отправить: %1$s</string>
+    <string name="send_files_nothing">Файл не выбран</string>
+    <string name="chat_title">Hermes</string>
+    <string name="chat_title_codex">Codex</string>
+    <string name="chat_empty_codex">Напишите Codex — он ответит сюда.\nКомпьютер должен быть включён.</string>
+    <string name="chat_hint">Сообщение…</string>
+    <string name="chat_send">Отправить</string>
+    <string name="chat_empty">Напишите Hermes — ответ придёт сюда.\nКомпьютер должен быть включён.</string>
+    <string name="chat_send_fail">Не отправилось: %1$s</string>
+    <!-- Приложить файл в чат (06.10.26, просьба Ярослава) -->
+    <string name="chat_attach">Приложить файл</string>
+    <string name="chat_file_line">Файл: %1$s</string>
+    <string name="chat_attach_going">Отправляю файл…</string>
+    <string name="chat_attach_done">Файл отправлен</string>
+    <string name="chat_attach_fail">Не удалось отправить файл: %1$s</string>
+    <string-array name="device_names">
+        <item>Телефон</item>
+        <item>Планшет</item>
+    </string-array>
+    <string-array name="lang_names" translatable="false">
+        <item>Русский</item>
+        <item>English</item>
+    </string-array>
+
+    <string name="audio_notif">Звук с компьютера</string>
+    <string name="audio_on">Слушаю звук компьютера</string>
+    <string name="audio_off">Звук компьютера выключен</string>
+    <string name="audio_err">Не удалось слушать звук компьютера</string>
+    <string name="audio_need_pc">Сначала укажи адрес компьютера</string>
+
+    <!-- Голосовой ввод (28.12.26): tinyasr на устройстве -->
+    <string name="speech_mic">Голосовой ввод</string>
+    <string name="speech_mic_ru">Диктовать по-русски</string>
+    <string name="speech_mic_en">Dictate in English</string>
+    <string name="speech_preparing">Готовлю распознавание речи…</string>
+    <string name="speech_prepare_fail">Не удалось распознать речь: %1$s</string>
+    <string name="speech_need_perm">Нужно разрешение на микрофон</string>
+    <string name="speech_no_mic">Микрофон недоступен</string>
+
+</resources>

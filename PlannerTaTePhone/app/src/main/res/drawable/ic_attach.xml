@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Скрепка «приложить файл» (06.10.26; 28.12.26 — вертикальная, размер как у микрофонов, сдвинута к левому краю).
+     Форма — линиями (feather-style), цвет задаёт tint у кнопки. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M11.5,6.5 V17.5 A4.5,4.5 0 0 1 2.5,17.5 V5 A2.5,2.5 0 0 1 7.5,5 V16.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.0"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"/>
+</vector>

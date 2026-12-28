@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_ma">#8168FF</color>
+    <color name="brand_te">#2AABEE</color>
+    <color name="app_bg">#101726</color>
+    <color name="app_surface">#161D31</color>
+    <color name="app_text">#E8EBFF</color>
+    <color name="app_muted">#99A0C0</color>
+    <!-- Предупреждение (29.11.26): «будильники расписаны только до ...», «не поставлены» -->
+    <color name="warn">#FF7A85</color>
+</resources>

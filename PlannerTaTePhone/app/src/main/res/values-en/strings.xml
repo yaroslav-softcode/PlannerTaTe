@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Английский интерфейс приложения (03.10.26, просьба Ярослава).
+     Включается выбором языка прямо в приложении: главный экран, блок настроек, низ. -->
+<resources>
+    <string name="app_name">PlannerTaTe</string>
+    <string name="logo_app">Planner</string>
+    <string name="logo_ma">Ta</string>
+    <string name="logo_te">Te</string>
+    <string name="btn_sync">Sync</string>
+    <string name="btn_planner">Planner</string>
+    <string name="btn_new">New task</string>
+    <string name="btn_new_reminder">Reminder</string>
+    <string name="tile_new_sub">card to the canvas</string>
+    <string name="tile_reminder_sub">a task with a reminder</string>
+    <string name="tile_planner_sub">canvas with cards</string>
+    <string name="tile_file_sub">to the computer</string>
+    <string name="section_chats">Chats</string>
+    <string name="section_today">Today</string>
+    <string name="chat_hermes_sub">reply comes from the computer</string>
+    <string name="chat_codex_sub">files and tasks on the PC</string>
+    <string name="tile_file_label">File to PC</string>
+    <string name="settings_short">Settings</string>
+    <string name="status_init">Ready</string>
+    <string name="addr_label">Computer address on the home network</string>
+    <string name="addr_hint">http://192.168.0.101:5001</string>
+    <string name="addr_save">Save</string>
+    <string name="addr_saved">Address saved</string>
+    <string name="task_title">Task</string>
+    <string name="task_desc">Description</string>
+    <string name="task_status">Status</string>
+    <string name="task_due">Due</string>
+    <string name="date_hint">dd.mm.yy</string>
+    <string name="time_hint">hh:mm</string>
+    <string name="remind_label">Reminder</string>
+    <string name="remind_time">Reminder time</string>
+    <string name="need_due">A reminder needs a due date — pick a date</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="back">‹ Back</string>
+    <string name="planner_need_sync">There is no saved copy yet.\nTap “Sync” on the main screen — the app will download the page from your computer, and after that it opens without the computer.</string>
+    <string name="new_task_hint">The entry is saved on the phone and goes to the computer on the next sync. The reminder repeat can be changed on the computer.</string>
+    <string name="saved_to_queue">Saved. Waiting to be sent: %1$d</string>
+    <string name="fill_title">Enter the task title</string>
+    <string name="stop_alarm">Stop</string>
+    <string name="perm_full_screen">To have the alarm open full screen, allow pop-up notifications — tap here.</string>
+    <string name="back_arrow">←</string>
+    <string name="no_title">Untitled</string>
+    <string name="more_tasks">and %1$d more…</string>
+    <string name="task_subs">Subtasks</string>
+    <string name="subs_hint">one per line — each becomes its own card</string>
+    <string name="subs_mark">subtasks: %1$d</string>
+    <string name="remind_date">Reminder date</string>
+    <string name="repeat_label">Repeat</string>
+    <string name="where_label">Where it arrives</string>
+    <string name="ch_phone">On the phone</string>
+    <string name="ch_pc">On the computer</string>
+    <string name="ch_tablet">On the tablet</string>
+    <string name="rep_once">once</string>
+    <string name="rep_daily">daily</string>
+    <string name="rep_weekly">weekly</string>
+    <string name="rep_weekdays">on weekdays</string>
+    <string name="rep_monthly">monthly</string>
+    <string name="rep_yearly">yearly</string>
+    <string name="key_label">Computer access key</string>
+    <string name="key_hint">from access_key.txt on the computer</string>
+    <string name="key_save">Save</string>
+    <string name="key_saved">Key saved</string>
+    <string name="find_pc">Find the computer on the network</string>
+    <string name="find_pc_going">Looking for the computer…</string>
+    <string name="find_pc_found">Computer found: %1$s</string>
+    <string name="find_pc_none">Computer not found. The phone and the computer must be on the same Wi-Fi, and the computer must be switched on. You can type the address above.</string>
+    <string name="status_none">—</string>
+    <string name="status_done">Done</string>
+    <string name="status_wip">In progress</string>
+    <string name="status_waiting">Waiting</string>
+    <string name="status_problem">Problem</string>
+    <string name="queue_header">Waiting to be sent</string>
+    <string name="settings_show">Expand settings</string>
+    <string name="settings_hide">Collapse settings</string>
+    <string name="settings_label">Settings: computer, key, language</string>
+    <string name="lang_label">App language</string>
+    <string name="sync_prefix">Sync: %1$s</string>
+    <string name="queue_waiting">Waiting to be sent: %1$d</string>
+    <string name="alarms_placed">Alarms set: %1$d</string>
+    <string name="autosync_line">Auto-sync: %1$s · next %2$s</string>
+    <string name="sync_failed_prefix">Failed: %1$s</string>
+    <string name="meta_due"> · due %1$s</string>
+    <string name="meta_remind"> · remind %1$s</string>
+    <string name="notify_alarms_channel">Alarms</string>
+    <string name="notify_alarms_desc">Reminders from the PlannerTaTe panel — they ring with your alarm sound</string>
+    <string name="sync_no_pc">Computer address is unknown — tap “Find the computer on the network” on the main screen</string>
+    <string name="sync_need_key">access key required: enter it on the main screen (file access_key.txt on the computer)</string>
+    <string name="sync_pc_answer">the computer answered %1$d</string>
+    <string name="sync_file_fail">the file did not download (%1$d)</string>
+    <string name="sync_result">Files downloaded: %1$d. Reminders: %2$d. Tasks sent: %3$d. Waiting: %4$d.</string>
+    <string name="device_label">This device</string>
+    <string name="dev_missing">%1$s — not on the computer</string>
+    <string name="device_phone_lbl">Phone</string>
+    <string name="device_tablet_lbl">Tablet</string>
+    <string name="dev_switch_hint">Devices come from the computer during sync</string>
+    <string name="nearest_prefix">Next reminder: %1$s</string>
+    <string name="alarms_until">Alarms scheduled until %1$s</string>
+    <string name="alarms_until_soon">Alarms scheduled only until %1$s — sync with the computer</string>
+    <string name="alarms_none">No alarms scheduled — sync with the computer</string>
+    <string name="setup_applied">Settings received: address and key filled in</string>
+    <string name="silence_cd">Reminder sound</string>
+    <string name="silence_cd_bell">Reminder sound: notification tone. Tap for silent</string>
+    <string name="silence_cd_muted">Reminder sound: silent. Tap for alarm clock</string>
+    <string name="silence_cd_alarm">Reminder sound: alarm clock. Tap for notification tone</string>
+    <string name="silence_bell">Reminders: a single notification tone</string>
+    <string name="silence_muted">Reminders: silent</string>
+    <string name="silence_alarm">Reminders: ring like an alarm clock</string>
+    <string name="notify_bell_channel">Reminders (notification tone)</string>
+    <string name="notify_bell_desc">Reminders from the PlannerTaTe panel — a single notification tone</string>
+    <!-- Files (to/from the computer) and the Hermes chat (06.10.26) -->
+    <string name="btn_send_file">Send file to the computer</string>
+    <string name="btn_hermes">Hermes chat</string>
+    <string name="btn_codex">Codex chat</string>
+    <string name="share_title">Where to send the file?</string>
+    <string name="share_to_hermes">To the Hermes chat</string>
+    <string name="share_to_codex">To the Codex chat</string>
+    <string name="share_sent">Sent: %1$d of %2$d</string>
+    <string name="share_no_file">No file received — try Share again</string>
+    <string name="share_sending">Sending: %1$s</string>
+    <string name="share_file_word">file</string>
+    <string name="files_header">Files from the computer</string>
+    <string name="file_where_msg">The file is in:\n%1$s</string>
+    <string name="file_open">Open</string>
+    <string name="file_close">Close</string>
+    <string name="file_open_fail">Could not open. File: %1$s</string>
+    <string name="file_open_folder">Folder</string>
+    <string name="file_folder_fail">Could not open the folder. The file is in: %1$s</string>
+    <string name="file_hide">Hide</string>
+    <string name="files_more">and %1$d more…</string>
+    <string name="files_got">Received %1$d file(s) from the computer</string>
+    <string name="file_downloading">Downloading from the computer…</string>
+    <string name="file_waiting_pc">Waiting for the computer…</string>
+    <string name="send_files_going">Sending files to the computer…</string>
+    <string name="send_files_done">Sent to the computer: %1$d of %2$d</string>
+    <string name="send_files_fail">Could not send: %1$s</string>
+    <string name="send_files_nothing">No file selected</string>
+    <string name="chat_title">Hermes</string>
+    <string name="chat_title_codex">Codex</string>
+    <string name="chat_empty_codex">Write to Codex — the answer arrives here.\nThe computer must be on.</string>
+    <string name="chat_hint">Message…</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_empty">Write to Hermes — the answer arrives here.\nThe computer must be on.</string>
+    <string name="chat_send_fail">Not sent: %1$s</string>
+    <string name="chat_attach">Attach a file</string>
+    <string name="chat_file_line">File: %1$s</string>
+    <string name="chat_attach_going">Sending the file…</string>
+    <string name="chat_attach_done">File sent</string>
+    <string name="chat_attach_fail">Could not send the file: %1$s</string>
+    <string-array name="device_names">
+        <item>Phone</item>
+        <item>Tablet</item>
+    </string-array>
+    <string-array name="lang_names" translatable="false">
+        <item>Русский</item>
+        <item>English</item>
+    </string-array>
+
+    <string name="audio_notif">PC audio</string>
+    <string name="audio_on">Listening to PC sound</string>
+    <string name="audio_off">PC audio off</string>
+    <string name="audio_err">Could not stream PC sound</string>
+    <string name="audio_need_pc">Set the computer address first</string>
+
+    <!-- Voice input (28.12.26): on-device tinyasr -->
+    <string name="speech_mic">Voice input</string>
+    <string name="speech_mic_ru">Dictate in Russian</string>
+    <string name="speech_mic_en">Dictate in English</string>
+    <string name="speech_preparing">Preparing speech recognition…</string>
+    <string name="speech_prepare_fail">Speech recognition failed: %1$s</string>
+    <string name="speech_need_perm">Microphone permission is required</string>
+    <string name="speech_no_mic">Microphone unavailable</string>
+
+</resources>

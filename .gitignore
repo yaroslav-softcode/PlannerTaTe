@@ -75,3 +75,15 @@ screenshots/20??-??-?? *.png
 # Витринные кадры и служебные картинки скриншотов (Ярослав снимает сам)
 screenshots/16x9/
 screenshots/_*.jpg
+
+# Rust: сборка помощника распознавания речи (пересобирается cargo build --release)
+native/*/target/
+
+# Сборка телефона (PlannerTaTePhone) — пересобирается Gradle
+PlannerTaTePhone/.gradle/
+PlannerTaTePhone/.kotlin/
+PlannerTaTePhone/build/
+PlannerTaTePhone/app/build/
+PlannerTaTePhone/local.properties
+PlannerTaTePhone/native/*/target/
+PlannerTaTePhone/_local_backups/

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Открытие принятых файлов на Android 8–9 (там папка «Загрузки» — обычный путь):
+     FileProvider отдаёт ссылку, понятную системным программам. -->
+<paths>
+    <external-path name="downloads" path="Download/PlannerTaTe" />
+</paths>

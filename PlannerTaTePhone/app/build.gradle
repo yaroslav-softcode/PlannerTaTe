@@ -1,0 +1,36 @@
+plugins {
+    id 'com.android.application'   // Kotlin в AGP 9 встроен: отдельный плагин не нужен
+}
+
+android {
+    namespace 'com.plannertate.phone'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId "com.plannertate.phone"
+        minSdk 26
+        targetSdk 37
+        versionCode 57
+        versionName "0.57"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'com.google.android.material:material:1.14.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
+    implementation 'androidx.webkit:webkit:1.17.1'
+    // фоновая утренняя синхронизация: SyncWorker живёт в WorkManager
+    implementation 'androidx.work:work-runtime:2.12.0'
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 02.10.26, просьба Ярослава: верхнюю панель («назад» + «PlanerMaTe») убрать, кнопку «назад»
+     вынести поверх поля — чтобы место под поле было больше. Панель отъедала 40dp по высоте
+     (а в горизонтальном положении это особенно заметно). Кнопка теперь плавает в углу холста. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/app_bg" android:fitsSystemWindows="true">
+
+    <WebView android:id="@+id/web" android:layout_width="match_parent" android:layout_height="match_parent"/>
+
+    <TextView android:id="@+id/btnBack"
+        android:layout_width="42dp" android:layout_height="42dp"
+        android:layout_gravity="top|start" android:layout_margin="12dp"
+        android:gravity="center" android:text="@string/back_arrow"
+        android:textSize="21sp" android:textColor="@color/app_text"
+        android:background="@drawable/bg_back_float" android:elevation="6dp"
+        android:clickable="true" android:focusable="true"
+        android:contentDescription="@string/back"/>
+</FrameLayout>

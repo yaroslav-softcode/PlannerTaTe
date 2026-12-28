@@ -3742,6 +3742,118 @@ def api_open_url():
 
 
 
+# --- Голосовой ввод на ПК (29.12.26, просьба Ярослава) ---------------------------------------
+# Распознавание речи tinyasr на устройстве, модель en-ru-uk (RU/EN/UK) — та же, что на телефоне.
+# Постоянный помощник speech/tinyasr-server.exe держит модель в памяти; с ним говорим построчным
+# JSON через stdin/stdout (протокол — native/server/src/main.rs). Сессия одна: микрофоном
+# пользуются по очереди, каждый push — порция 16 кГц моно float32.
+import base64
+import atexit
+
+SPEECH_DIR = os.path.join(RES_DIR, 'speech')
+_speech_proc = None
+_speech_lock = threading.Lock()
+
+
+def _speech_paths():
+    """Помощник и модели: в сборке (RES_DIR/speech) или рядом с программой (PROG_DIR/speech)."""
+    for d in (os.path.join(RES_DIR, 'speech'), os.path.join(PROG_DIR, 'speech')):
+        exe = os.path.join(d, 'tinyasr-server.exe')
+        model = os.path.join(d, 'en-ru-uk.tzf')
+        vad = os.path.join(d, 'silero_vad.onnx')
+        if os.path.exists(exe) and os.path.exists(model) and os.path.exists(vad):
+            return exe, model, vad
+    raise RuntimeError('не найдены speech/tinyasr-server.exe и модели распознавания')
+
+
+def _speech_start_proc():
+    global _speech_proc
+    if _speech_proc is not None and _speech_proc.poll() is None:
+        return _speech_proc
+    exe, model, vad = _speech_paths()
+    kw = {}
+    if sys.platform == 'win32':
+        kw['creationflags'] = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+    p = subprocess.Popen([exe, model, vad], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                         stderr=subprocess.DEVNULL, text=True, encoding='utf-8', bufsize=1, **kw)
+    ready = p.stdout.readline()
+    try:
+        r = json.loads(ready or '{}')
+    except Exception:
+        r = {}
+    if not r.get('ok'):
+        try:
+            p.kill()
+        except Exception:
+            pass
+        raise RuntimeError(r.get('error') or 'помощник распознавания не запустился')
+    _speech_proc = p
+    return p
+
+
+def _speech_call(payload):
+    """Один запрос помощнику под замком; при сбое процесс снимается (следующий вызов поднимет новый)."""
+    global _speech_proc
+    with _speech_lock:
+        try:
+            p = _speech_start_proc()
+            p.stdin.write(json.dumps(payload, ensure_ascii=False) + '\n')
+            p.stdin.flush()
+            line = p.stdout.readline()
+            if not line:
+                raise RuntimeError('помощник распознавания закрылся')
+            return json.loads(line)
+        except Exception as e:
+            try:
+                if _speech_proc is not None:
+                    _speech_proc.kill()
+            except Exception:
+                pass
+            _speech_proc = None
+            return {'ok': False, 'error': str(e)}
+
+
+def _speech_cleanup():
+    global _speech_proc
+    p = _speech_proc
+    _speech_proc = None
+    if p is not None:
+        try:
+            p.stdin.write('{"cmd":"quit"}\n')
+            p.stdin.flush()
+            p.wait(timeout=1)
+        except Exception:
+            try:
+                p.kill()
+            except Exception:
+                pass
+
+
+atexit.register(_speech_cleanup)
+
+
+@app.route('/api/speech/start', methods=['POST'])
+def api_speech_start():
+    data = request.get_json(silent=True) or {}
+    lang = str(data.get('lang') or 'ru').lower()
+    if lang not in ('ru', 'en', 'uk'):
+        lang = 'ru'
+    return jsonify(_speech_call({'cmd': 'new', 'lang': lang}))
+
+
+@app.route('/api/speech/push', methods=['POST'])
+def api_speech_push():
+    raw = request.get_data(cache=False) or b''
+    if not raw:
+        return jsonify({'ok': True, 'events': []})
+    return jsonify(_speech_call({'cmd': 'push', 'pcm': base64.b64encode(raw).decode('ascii')}))
+
+
+@app.route('/api/speech/stop', methods=['POST'])
+def api_speech_stop():
+    return jsonify(_speech_call({'cmd': 'finish'}))
+
+
 # Desktop About, updates and author app screenshots are isolated from graph operations.
 from plannertate_updates import register_updates
 from app_catalog import register_catalog

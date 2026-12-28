@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Голосовой ввод (28.12.26): запись с микрофона для распознавания речи на устройстве -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Живой звук с компьютера (10.10.26): фоновый сервис с проигрыванием -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- Android 8–9: запись принятых файлов в «Загрузки» (на 10+ не нужно) -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.PlannerTaTe"
+        android:usesCleartextTraffic="true"
+        android:hardwareAccelerated="true">
+
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- QR-код установки: plannertate://setup?host=..&port=..&key=..&device=.. — приложение
+                 открывается с готовым адресом и ключом (04.10.26) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="plannertate" android:host="setup" />
+            </intent-filter>
+        </activity>
+
+        <!-- Приём файлов из «Поделиться» (23.11.26): прозрачный экран без UI — файл сразу
+             уходит на компьютер, приложение не открывается. -->
+        <activity android:name=".ShareActivity" android:exported="true"
+            android:theme="@style/Theme.PlannerTaTe.Transparent"
+            android:excludeFromRecents="true" android:noHistory="true"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".PlannerActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".NewTaskActivity" android:exported="false" />
+        <!-- Чат с Hermes (06.10.26): клавиатура не должна закрывать строку ввода -->
+        <activity android:name=".ChatActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Экран будильника: открывается сам по всплывающему уведомлению -->
+        <activity android:name=".AlarmActivity" android:exported="false"
+            android:launchMode="singleInstance" android:excludeFromRecents="true"
+            android:theme="@style/Theme.PlannerTaTe.Alarm" />
+
+        <!-- Принятые файлы открываются системными программами (Android 8–9: обычный путь) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Живой звук компьютера: AudioTrack в фоне (10.10.26) -->
+        <service android:name=".PcAudioService" android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- срабатывание будильника, звонки автосинхронизации и восстановление после перезагрузки -->
+        <receiver android:name=".AlarmReceiver" android:exported="false" />
+        <receiver android:name=".AlarmStopReceiver" android:exported="false" />
+        <receiver android:name=".AutoSyncReceiver" android:exported="false" />
+        <receiver android:name=".BootReceiver" android:exported="true" android:enabled="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

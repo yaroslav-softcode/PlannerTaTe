@@ -1,7 +1,8 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { COLOR_NAMES, COLOR_NAMES_EN, NODE_COLORS, STATUS_ORDER, STATUS_FULL } from '../i18n.js'
 import DateField from './DateField.vue'
+import VoiceMic from './VoiceMic.vue'
 
 const props = defineProps({ node: Object, lang: String, x: Number, y: Number })
 const emit = defineEmits(['delete', 'save', 'change', 'view', 'image', 'pick', 'open'])
@@ -58,11 +59,48 @@ function setStatus(v) { props.node.status = (v === 'none' ? '' : v); emit('chang
 // пустая строка — очистка. Формат хранения в graph.json не менялся.
 function setDue(v) { props.node.due = v || ''; emit('change') }
 
+// Голосовой ввод (29.12.26, просьба Ярослава): микрофон появляется в правом верхнем углу поля,
+// когда в нём курсор. Распознанный текст (tinyasr на ПК) вставляется с места курсора; пока модель
+// уточняет слова, вставленный кусок заменяется целиком. Язык — по языку интерфейса.
+const focused = ref('')
+const titleEl = ref(null)
+const descEl = ref(null)
+const subsEl = ref(null)
+let voice = null   // { key, base, pos } — поле, текст до записи и место вставки
+function vEl(key) { return key === 'title' ? titleEl.value : key === 'desc' ? descEl.value : subsEl.value }
+function vVal(key) {
+  if (key === 'title') return props.node.title || ''
+  if (key === 'desc') return props.node.description || ''
+  return subtasks.value
+}
+function vSet(key, v) {
+  if (key === 'title') { props.node.title = v; emit('change') }
+  else if (key === 'desc') { props.node.description = v; emit('change') }
+  else subtasks.value = v
+}
+function voiceBegin(key) {
+  const el = vEl(key)
+  const base = vVal(key)
+  const pos = el && typeof el.selectionStart === 'number' ? Math.min(el.selectionStart, base.length) : base.length
+  voice = { key, base, pos }
+}
+function voiceText(text) {
+  if (!voice) return
+  const { key, base, pos } = voice
+  vSet(key, base.slice(0, pos) + text + base.slice(pos))
+  const caret = pos + text.length
+  nextTick(() => {
+    const el = vEl(key)
+    if (el && document.activeElement === el) { try { el.setSelectionRange(caret, caret) } catch (e) { } }
+  })
+}
+function voiceEnd() { voice = null }
+
 // Подзадачи (просьба Ярослава 01.10.26): по названию в строке. Это НЕ поле карточки и оно
 // не сохраняется: по кнопке «Сохранить» App.vue создаёт по карточке на каждую строку и
 // связывает их с основной, после чего панель закрывается. Поле стартует пустым для каждой карточки.
 const subtasks = ref('')
-watch(() => (props.node && props.node.id), () => { subtasks.value = '' })
+watch(() => (props.node && props.node.id), () => { subtasks.value = ''; focused.value = ''; voice = null })
 function emitSave() {
   const names = subtasks.value.split('\n').map(s => s.trim()).filter(Boolean)
   emit('save', { subtasks: names })
@@ -86,14 +124,30 @@ const colorOptions = computed(() => COLOR_NAMES.map((key, i) => ({
 <template>
   <div class="inspector" :style="{ '--ox': (x ?? 0) + 'px', '--oy': (y ?? 0) + 'px' }">
     <label class="lbl">{{ ru ? 'Задача' : 'Task' }}</label>
-    <input class="inp" :id="'insp-' + node.id" :value="node.title" @input="setLabel($event)" :placeholder="ru ? 'Задача' : 'Task'" />
+    <div class="vf">
+      <input ref="titleEl" class="inp" :id="'insp-' + node.id" :value="node.title" @input="setLabel($event)"
+             @focus="focused = 'title'" @blur="focused = ''" :placeholder="ru ? 'Задача' : 'Task'" />
+      <VoiceMic :lang="lang" :shown="focused === 'title'" @begin="voiceBegin('title')" @text="voiceText"
+                @done="voiceEnd" @cancel="voiceEnd" />
+    </div>
 
     <label class="lbl">{{ ru ? 'Описание' : 'Description' }}</label>
-    <textarea class="inp ta" rows="3" :value="node.description || ''" @input="setDesc($event)" :placeholder="ru ? 'Что нужно сделать…' : 'What to do…'"></textarea>
+    <div class="vf">
+      <textarea ref="descEl" class="inp ta" rows="3" :value="node.description || ''" @input="setDesc($event)"
+                @focus="focused = 'desc'" @blur="focused = ''"
+                :placeholder="ru ? 'Что нужно сделать…' : 'What to do…'"></textarea>
+      <VoiceMic :lang="lang" :shown="focused === 'desc'" @begin="voiceBegin('desc')" @text="voiceText"
+                @done="voiceEnd" @cancel="voiceEnd" />
+    </div>
 
     <label class="lbl">{{ ru ? 'Подзадачи' : 'Subtasks' }}</label>
-    <textarea class="inp ta" rows="2" v-model="subtasks"
-              :placeholder="ru ? 'По одному названию в строке — создадутся и привяжутся к этой задаче' : 'One name per line — created and linked to this task'"></textarea>
+    <div class="vf">
+      <textarea ref="subsEl" class="inp ta" rows="2" v-model="subtasks"
+                @focus="focused = 'subs'" @blur="focused = ''"
+                :placeholder="ru ? 'По одному названию в строке — создадутся и привяжутся к этой задаче' : 'One name per line — created and linked to this task'"></textarea>
+      <VoiceMic :lang="lang" :shown="focused === 'subs'" @begin="voiceBegin('subs')" @text="voiceText"
+                @done="voiceEnd" @cancel="voiceEnd" />
+    </div>
 
     <!-- Статус и срок — одной строкой, каждый подписью сверху: слева статус, справа срок
          (просьба Ярослава 01.10.26). Половины панели им хватает с запасом. -->

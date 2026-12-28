@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Пузырь моих сообщений в чате с Hermes — тот же градиент, что у кнопок приложения. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="14dp"/>
+    <gradient android:startColor="#2AABEE" android:endColor="#229ED9" android:angle="0"/>
+</shape>

@@ -1,0 +1,4 @@
+// Корневой build-файл. Версии подобраны под установленные Android Studio / Java 25 (проверено 01.10.26).
+plugins {
+    id 'com.android.application' version '9.4.1' apply false
+}

@@ -1,7 +1,8 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { COLOR_NAMES, COLOR_NAMES_EN, L18N, NODE_COLORS, REPEAT_ORDER, REPEATS } from '../i18n.js'
 import DateField from './DateField.vue'
+import VoiceMic from './VoiceMic.vue'
 
 /* Панель НАПОМИНАНИЯ (вид карточки 'notify'). Основа — панель задачи (LiteInspector.vue):
    те же классы оформления (.inspector/.lbl/.inp/.sel/.row2/.btn-row/...), поэтому вид один.
@@ -59,6 +60,37 @@ const chLabel = (ch) => { const k = CH_LABEL_KEY[ch]; return k ? t(k) : ch }
 
 function setLabel(e) { props.node.title = e.target.value; emit('change') }
 function setDesc(e) { props.node.description = e.target.value; emit('change') }
+
+// Голосовой ввод (29.12.26, просьба Ярослава): микрофон в правом верхнем углу поля «Задача» и
+// «Описание», когда поле в фокусе. Текст распознаётся tinyasr на ПК и вставляется с курсора.
+const focused = ref('')
+const titleEl = ref(null)
+const descEl = ref(null)
+let voice = null
+function vEl(key) { return key === 'title' ? titleEl.value : descEl.value }
+function vVal(key) { return key === 'title' ? (props.node.title || '') : (props.node.description || '') }
+function vSet(key, v) {
+  if (key === 'title') props.node.title = v
+  else props.node.description = v
+  emit('change')
+}
+function voiceBegin(key) {
+  const el = vEl(key)
+  const base = vVal(key)
+  const pos = el && typeof el.selectionStart === 'number' ? Math.min(el.selectionStart, base.length) : base.length
+  voice = { key, base, pos }
+}
+function voiceText(text) {
+  if (!voice) return
+  const { key, base, pos } = voice
+  vSet(key, base.slice(0, pos) + text + base.slice(pos))
+  const caret = pos + text.length
+  nextTick(() => {
+    const el = vEl(key)
+    if (el && document.activeElement === el) { try { el.setSelectionRange(caret, caret) } catch (e) { } }
+  })
+}
+function voiceEnd() { voice = null }
 // Дата приходит из DateField строкой 'YYYY-MM-DD' (свой календарь: нативный подписывался на
 // языке браузера) ; пустая строка — очистка. Формат хранения в graph.json не менялся.
 function setDate(v) { props.node.due = v || ''; emit('change') }
@@ -105,12 +137,22 @@ function setColor(c) {
          создании, у отдельного (Ярослав 08.10.26) их нет вовсе — поэтому поля РЕДАКТИРУЕМЫЕ
          в обоих случаях: пользователь правит что хочет, связь с задачей этого не запрещает. -->
     <label class="lbl">{{ ru ? 'Задача' : 'Task' }}</label>
-    <input class="inp" :value="node.title || ''" @input="setLabel($event)"
-           :placeholder="ru ? 'Задача' : 'Task'" />
+    <div class="vf">
+      <input ref="titleEl" class="inp" :value="node.title || ''" @input="setLabel($event)"
+             @focus="focused = 'title'" @blur="focused = ''"
+             :placeholder="ru ? 'Задача' : 'Task'" />
+      <VoiceMic :lang="lang" :shown="focused === 'title'" @begin="voiceBegin('title')" @text="voiceText"
+                @done="voiceEnd" @cancel="voiceEnd" />
+    </div>
 
     <label class="lbl">{{ ru ? 'Описание' : 'Description' }}</label>
-    <textarea class="inp ta" rows="3" :value="node.description || ''" @input="setDesc($event)"
-              :placeholder="ru ? 'Что нужно сделать…' : 'What to do…'"></textarea>
+    <div class="vf">
+      <textarea ref="descEl" class="inp ta" rows="3" :value="node.description || ''" @input="setDesc($event)"
+                @focus="focused = 'desc'" @blur="focused = ''"
+                :placeholder="ru ? 'Что нужно сделать…' : 'What to do…'"></textarea>
+      <VoiceMic :lang="lang" :shown="focused === 'desc'" @begin="voiceBegin('desc')" @text="voiceText"
+                @done="voiceEnd" @cancel="voiceEnd" />
+    </div>
 
     <div class="row2">
       <div class="cell">

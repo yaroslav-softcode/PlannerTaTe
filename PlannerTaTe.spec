@@ -19,6 +19,7 @@ a = Analysis(
         ('app/PlannerTaTe.apk', 'app'),           # приложение для телефона (раздаётся по /apk)
         ('pick_file.py', '.'),                   # диалог выбора файла для карточек
         ('PlannerTaTe.ico', '.'),                 # значок для трея и окна
+        ('speech', 'speech'),                     # распознавание речи: tinyasr-server.exe + модель en-ru-uk (29.12.26)
     ],
     hiddenimports=[
         'tkinter', 'tkinter.filedialog', 'tkinter.commondialog',   # pick_file.py подключается вручную

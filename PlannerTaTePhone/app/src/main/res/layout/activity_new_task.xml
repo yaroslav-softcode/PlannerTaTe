@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:fitsSystemWindows="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/btn_new" android:textSize="22sp" android:textStyle="bold" android:textColor="@color/app_text"/>
+
+        <!-- Голосовой ввод (28.12.26): микрофон у названия и описания — tinyasr на устройстве -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <EditText android:id="@+id/titleEdit" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:hint="@string/task_title" android:inputType="textCapSentences"/>
+            <LinearLayout android:id="@+id/btnMicTitleRu" android:layout_width="34dp" android:layout_height="42dp"
+                android:layout_marginEnd="2dp" android:orientation="vertical" android:gravity="center_horizontal"
+                android:clickable="true" android:focusable="true"
+                android:background="?attr/selectableItemBackgroundBorderless">
+                <ImageView android:id="@+id/icMicTitleRu" android:layout_width="22dp" android:layout_height="22dp"
+                    android:layout_marginTop="4dp" android:src="@drawable/ic_mic" android:tint="@color/brand_te"
+                    android:contentDescription="@string/speech_mic_ru"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="-2dp" android:text="RU" android:textSize="9sp"
+                    android:textStyle="bold" android:textColor="@color/brand_te"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/btnMicTitleEn" android:layout_width="34dp" android:layout_height="42dp"
+                android:layout_marginEnd="2dp" android:orientation="vertical" android:gravity="center_horizontal"
+                android:clickable="true" android:focusable="true"
+                android:background="?attr/selectableItemBackgroundBorderless">
+                <ImageView android:id="@+id/icMicTitleEn" android:layout_width="22dp" android:layout_height="22dp"
+                    android:layout_marginTop="4dp" android:src="@drawable/ic_mic" android:tint="@color/brand_te"
+                    android:contentDescription="@string/speech_mic_en"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="-2dp" android:text="EN" android:textSize="9sp"
+                    android:textStyle="bold" android:textColor="@color/brand_te"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:orientation="horizontal" android:gravity="top">
+            <EditText android:id="@+id/descEdit" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:hint="@string/task_desc"
+                android:inputType="textMultiLine|textCapSentences" android:minLines="3" android:gravity="top"/>
+            <LinearLayout android:id="@+id/btnMicDescRu" android:layout_width="34dp" android:layout_height="42dp"
+                android:layout_marginEnd="2dp" android:orientation="vertical" android:gravity="center_horizontal"
+                android:clickable="true" android:focusable="true"
+                android:background="?attr/selectableItemBackgroundBorderless">
+                <ImageView android:id="@+id/icMicDescRu" android:layout_width="22dp" android:layout_height="22dp"
+                    android:layout_marginTop="4dp" android:src="@drawable/ic_mic" android:tint="@color/brand_te"
+                    android:contentDescription="@string/speech_mic_ru"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="-2dp" android:text="RU" android:textSize="9sp"
+                    android:textStyle="bold" android:textColor="@color/brand_te"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/btnMicDescEn" android:layout_width="34dp" android:layout_height="42dp"
+                android:layout_marginEnd="2dp" android:orientation="vertical" android:gravity="center_horizontal"
+                android:clickable="true" android:focusable="true"
+                android:background="?attr/selectableItemBackgroundBorderless">
+                <ImageView android:id="@+id/icMicDescEn" android:layout_width="22dp" android:layout_height="22dp"
+                    android:layout_marginTop="4dp" android:src="@drawable/ic_mic" android:tint="@color/brand_te"
+                    android:contentDescription="@string/speech_mic_en"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="-2dp" android:text="EN" android:textSize="9sp"
+                    android:textStyle="bold" android:textColor="@color/brand_te"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="@string/task_subs" android:textColor="@color/app_muted"/>
+        <EditText android:id="@+id/subsEdit" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:hint="@string/subs_hint"
+            android:inputType="textMultiLine|textCapSentences" android:minLines="3" android:gravity="top"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="@string/task_status" android:textColor="@color/app_muted"/>
+        <Spinner android:id="@+id/statusSpinner" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="@string/task_due" android:textColor="@color/app_muted"/>
+        <EditText android:id="@+id/dueEdit" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:focusable="false" android:clickable="true"
+            android:hint="@string/date_hint" android:inputType="none"/>
+
+        <View android:layout_width="match_parent" android:layout_height="1dp"
+            android:layout_marginTop="18dp" android:background="#22FFFFFF"/>
+
+        <com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/chkRemind"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:text="@string/remind_label" android:textColor="@color/app_text"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="@string/remind_date" android:textColor="@color/app_muted"/>
+        <EditText android:id="@+id/remindDateEdit" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:focusable="false" android:clickable="true"
+            android:hint="@string/date_hint" android:inputType="none"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="@string/remind_time" android:textColor="@color/app_muted"/>
+        <EditText android:id="@+id/remindEdit" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:focusable="false" android:clickable="true"
+            android:hint="@string/time_hint" android:inputType="none"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="@string/repeat_label" android:textColor="@color/app_muted"/>
+        <Spinner android:id="@+id/repeatSpinner" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="@string/where_label" android:textColor="@color/app_muted"/>
+        <com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/chkPhone"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/ch_phone" android:textColor="@color/app_text"/>
+        <com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/chkPc"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/ch_pc" android:textColor="@color/app_text"/>
+        <com.google.android.material.checkbox.MaterialCheckBox android:id="@+id/chkTablet"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/ch_tablet" android:textColor="@color/app_text"/>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:text="@string/new_task_hint"
+            android:textSize="12sp" android:textColor="@color/app_muted"/>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="18dp">
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnSave"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="@string/save"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnCancel"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="@string/cancel"/>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

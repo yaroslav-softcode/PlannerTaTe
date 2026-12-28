@@ -30,6 +30,8 @@
 | PyAudioWPatch | 0.2.12.9 | Apache-2.0 (обёртка над PortAudio, MIT) | <https://pypi.org/project/PyAudioWPatch/> |
 | Tcl/Tk (tkinter) | 8.6 | Tcl/Tk License (BSD-подобная) | <https://www.tcl.tk/software/tcltk/license.html> |
 | PyInstaller | 6.22.2 | GPL v2 **с исключением**, разрешающим собирать и распространять несвободные программы | <https://pyinstaller.org/> |
+| tinyasr (распознавание речи, модель en-ru-uk) | 0.1.0 (API v10) | **GPL v3** | <https://github.com/dkaraush/tinyasr> |
+| Silero VAD (модель silero_vad.onnx, голосовая активность) | v5/v6 | MIT | <https://github.com/snakers4/silero-vad> |
 
 ## Интерфейс (frontend/dist)
 
@@ -65,6 +67,8 @@ Inno Setup 6 — лицензия разрешает использование 
 - The complete corresponding source of every released build is this repository
   (<https://github.com/yaroslav-softcode/PlannerTaTe>), as GPL v3 requires.
 - The Android companion app contains no PyQt5 code: only Apache-2.0 components (Kotlin stdlib, AndroidX).
+- The Android companion app and the PC build use **tinyasr** (GPL v3) for on-device speech recognition
+  (model en-ru-uk; sources in `native/tinyasr` and `native/server`, PC helper `speech/tinyasr-server.exe`).
 
 License texts of the individual components are available at the links in the tables above.
 PyQt5 is © Riverbank Computing Limited. Qt is © The Qt Company. All other components are © their

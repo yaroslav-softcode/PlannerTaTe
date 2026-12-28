@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.PlannerTaTe" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/brand_ma</item>
+        <item name="colorSecondary">@color/brand_te</item>
+        <item name="android:colorBackground">@color/app_bg</item>
+        <item name="colorSurface">@color/app_surface</item>
+        <item name="android:statusBarColor">@color/app_bg</item>
+        <item name="android:textColorPrimary">@color/app_text</item>
+        <item name="android:textColorSecondary">@color/app_muted</item>
+    </style>
+
+    <!-- Экран будильника: без шапки, во весь экран -->
+    <style name="Theme.PlannerTaTe.Alarm" parent="Theme.PlannerTaTe">
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <!-- Приём файлов из «Поделиться»: окна не видно, только тост с итогом (23.11.26) -->
+    <style name="Theme.PlannerTaTe.Transparent" parent="Theme.PlannerTaTe">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

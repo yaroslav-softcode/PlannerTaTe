@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:background="@color/app_bg"
+    android:fitsSystemWindows="true" android:padding="28dp">
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="⏰" android:textSize="64sp"/>
+
+    <TextView android:id="@+id/alarmTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="14dp" android:gravity="center" android:textSize="26sp"
+        android:textStyle="bold" android:textColor="@color/app_text"/>
+
+    <TextView android:id="@+id/alarmInfo" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:gravity="center" android:textSize="16sp"
+        android:textColor="@color/app_muted"/>
+
+    <com.google.android.material.button.MaterialButton android:id="@+id/btnStop"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="36dp" android:paddingStart="56dp" android:paddingEnd="56dp"
+        android:paddingTop="16dp" android:paddingBottom="16dp"
+        android:textSize="19sp" android:text="@string/stop_alarm"/>
+</LinearLayout>
